@@ -1,18 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
+  BellRing,
   Calendar,
+  CheckCircle2,
   ChevronDown,
   Eye,
   EyeOff,
   Hourglass,
   Lock,
+  Pencil,
   Plus,
   PlusCircle,
+  Settings,
+  Trash2,
   TrendingUp,
   Wallet,
 } from 'lucide-react';
 import { Account, Goal, MonthFilter, Transaction } from '../types';
+import { getDebtMetrics, getDueDateReminders } from '../utils/debt';
 import { formatDisplayDate, formatRp, getGreetingByHour } from '../utils/format';
 
 interface HomeViewProps {
@@ -28,9 +34,12 @@ interface HomeViewProps {
   onLockApp: () => void;
   onOpenQuickTx: () => void;
   onOpenAddAccount: () => void;
+  onEditAccount: (account: Account) => void;
+  onDeleteAccount: (account: Account) => void;
   onOpenFillPending: (tx: Transaction) => void;
-  onPayMonthlyDebt: (accountId: string) => void;
+  onOpenPayDebt: (account: Account, suggestedAmount: number) => void;
   onNavigateGoals: () => void;
+  onOpenProfileSettings: () => void;
 }
 
 const MONTH_OPTIONS: MonthFilter[] = ['Des 2026', 'Nov 2026', 'Semua Waktu'];
@@ -48,9 +57,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onLockApp,
   onOpenQuickTx,
   onOpenAddAccount,
+  onEditAccount,
+  onDeleteAccount,
   onOpenFillPending,
-  onPayMonthlyDebt,
+  onOpenPayDebt,
   onNavigateGoals,
+  onOpenProfileSettings,
 }) => {
   const [monthMenuOpen, setMonthMenuOpen] = useState(false);
   const monthMenuRef = useRef<HTMLDivElement | null>(null);
@@ -85,6 +97,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   const pendingTxs = transactions.filter((t) => t.isAmountPending);
   const firstPending = pendingTxs[0];
+  const dueReminders = getDueDateReminders(accounts, transactions);
 
   const priorityGoal = goals.find((g) => g.isPriority) ?? goals[0];
   const priorityPct = priorityGoal
@@ -96,9 +109,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* Top Header */}
       <header className="relative z-30 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <div className="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-sm font-bold shrink-0">
-            {initial}
-          </div>
+          <button
+            type="button"
+            onClick={onOpenProfileSettings}
+            aria-label="Buka Profil dan Pengaturan"
+            className="relative w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-sm font-bold shrink-0 cursor-pointer transition-transform active:scale-95 hover:brightness-105"
+          >
+            <span>{initial}</span>
+            <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#14241A] border border-[#B6C6A9]/50 text-primary flex items-center justify-center">
+              <Settings className="w-2.5 h-2.5" aria-hidden="true" />
+            </span>
+          </button>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-medium text-on-surface-muted whitespace-nowrap">
               {getGreetingByHour().replace(',', '')}
@@ -213,6 +234,34 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
       </article>
 
+      {/* Soft Coral Due-Date Notification Banner(s) */}
+      {dueReminders.map((rem) => (
+        <div
+          key={rem.account.id}
+          className="w-full rounded-2xl bg-coral-surface/95 border border-coral/40 p-3.5 flex items-center justify-between gap-2.5 shadow-lg"
+          role="status"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-full bg-coral text-on-coral flex items-center justify-center shrink-0">
+              <BellRing className="w-4 h-4" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-coral leading-snug">{rem.message}</p>
+              <p className="text-[11px] text-on-surface-muted tabular-nums mt-0.5">
+                Sisa utang: {formatRp(getDebtMetrics(rem.account).remainingDebt)}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onOpenPayDebt(rem.account, rem.suggestedAmount)}
+            className="px-3 py-1.5 rounded-full bg-coral text-on-coral text-xs font-semibold shrink-0 cursor-pointer hover:brightness-105 whitespace-nowrap"
+          >
+            Bayar Sekarang
+          </button>
+        </div>
+      ))}
+
       {/* Pending Amount Reminder Banner */}
       {firstPending && (
         <button
@@ -259,16 +308,116 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       {/* Dynamic Accounts Carousel */}
       <section aria-label="Rekening dan Kewajiban" className="flex flex-col gap-2.5">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <h2 className="text-[15px] font-semibold text-on-surface">Rekening &amp; Kewajiban</h2>
-          <span className="text-xs text-on-surface-muted">{accounts.length} akun aktif</span>
+          <button
+            type="button"
+            onClick={onOpenProfileSettings}
+            className="text-xs text-on-surface-muted hover:text-primary transition-colors cursor-pointer"
+          >
+            {accounts.length} akun aktif • Kelola
+          </button>
         </div>
 
         <div className="flex items-stretch gap-3 overflow-x-auto no-scrollbar pb-1">
           {accounts.map((acc, idx) => {
             const isDebt = acc.category === 'DEBT';
-            const paidDes = acc.paidMonths?.includes('2026-12');
             const deltaDes = acc.monthlyHistory[11] || 0;
+
+            if (isDebt) {
+              const debt = getDebtMetrics(acc);
+              const suggested =
+                debt.installmentTarget > 0
+                  ? Math.min(debt.installmentTarget, debt.remainingDebt)
+                  : debt.remainingDebt;
+
+              return (
+                <div
+                  key={acc.id}
+                  className="shrink-0 w-56 bg-white/[0.08] backdrop-blur-xl border border-[#B6C6A9]/20 rounded-3xl shadow-xl p-4 flex flex-col justify-between gap-2.5"
+                  style={{
+                    animation: `cardCascade 280ms cubic-bezier(0.2,0,0,1) ${idx * 50}ms both`,
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="text-[15px] font-semibold text-on-surface truncate">
+                      {acc.name}
+                    </span>
+                    <span
+                      className={`text-[11px] font-semibold shrink-0 px-2 py-0.5 rounded-full ${
+                        debt.isPaidOff
+                          ? 'bg-secondary text-primary'
+                          : 'bg-coral-surface text-coral'
+                      }`}
+                    >
+                      {debt.isPaidOff ? 'Lunas 100% ✓' : 'Utang'}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <span className="text-[11px] text-on-surface-muted">Sisa Utang</span>
+                    <p className="text-lg font-bold text-on-surface tabular-nums">
+                      {hiddenBalance ? 'Rp •••••' : formatRp(debt.remainingDebt)}
+                    </p>
+                    <p className="text-[11px] text-on-surface-muted leading-snug">
+                      {debt.installmentTarget > 0
+                        ? `Cicilan patokan: ${formatRp(debt.installmentTarget)}/bln`
+                        : `Pokok: ${formatRp(debt.totalDebt)}`}
+                      {acc.dueDay ? ` • Jatuh tempo tgl ${acc.dueDay}` : ''}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-on-surface-muted">Terbayar {debt.payoffPct}%</span>
+                      <span className="text-primary font-semibold tabular-nums">
+                        {hiddenBalance ? 'Rp •••' : formatRp(debt.totalPaid)}
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 rounded-full bg-coral-surface overflow-hidden">
+                      <div
+                        className="progress-spring h-full rounded-full bg-primary"
+                        style={{ width: `${debt.payoffPct}%` }}
+                      />
+                    </div>
+
+                    <div className="mt-1 flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onEditAccount(acc)}
+                        aria-label={`Edit rekening ${acc.name}`}
+                        className="w-7 h-7 rounded-full glass-input flex items-center justify-center text-on-surface-muted hover:text-primary cursor-pointer shrink-0 transition-colors"
+                      >
+                        <Pencil className="w-3 h-3" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteAccount(acc)}
+                        aria-label={`Hapus rekening ${acc.name}`}
+                        className="w-7 h-7 rounded-full glass-input flex items-center justify-center text-on-surface-muted hover:text-coral cursor-pointer shrink-0 transition-colors"
+                      >
+                        <Trash2 className="w-3 h-3" aria-hidden="true" />
+                      </button>
+
+                      {debt.isPaidOff ? (
+                        <div className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-full bg-secondary text-primary text-[11px] font-semibold">
+                          <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                          <span>Lunas ✓</span>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onOpenPayDebt(acc, suggested)}
+                          className="flex-1 px-2.5 py-1.5 rounded-full bg-coral-surface text-coral text-xs font-semibold hover:brightness-110 transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          Bayar Cicilan
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            }
 
             return (
               <div
@@ -282,46 +431,36 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <span className="text-[15px] font-semibold text-on-surface truncate">
                     {acc.name}
                   </span>
-                  <span
-                    className={`text-xs font-semibold shrink-0 ${
-                      isDebt ? 'text-coral' : 'text-primary'
-                    }`}
-                  >
-                    {isDebt ? 'Utang' : 'Tabungan'}
-                  </span>
+                  <span className="text-xs font-semibold shrink-0 text-primary">Tabungan</span>
                 </div>
 
                 <div className="flex flex-col gap-1.5">
                   <p className="text-lg font-bold text-on-surface tabular-nums">
                     {hiddenBalance ? 'Rp •••••' : formatRp(acc.balance)}
                   </p>
-
-                  {isDebt ? (
-                    <div className="flex flex-col gap-1.5">
-                      <span
-                        className={`text-xs font-semibold ${
-                          paidDes ? 'text-primary' : 'text-coral'
-                        }`}
-                      >
-                        {paidDes ? 'Cicilan Des: Lunas ✓' : 'Belum Lunas'}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => onPayMonthlyDebt(acc.id)}
-                        className={`w-full px-2.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-                          paidDes
-                            ? 'bg-secondary text-primary hover:bg-secondary/80'
-                            : 'bg-coral-surface text-coral hover:brightness-110'
-                        }`}
-                      >
-                        {paidDes ? 'Batalkan Lunas' : 'Bayar Cicilan'}
-                      </button>
-                    </div>
-                  ) : (
-                    <p className="text-xs text-primary tabular-nums">
+                  <div className="flex items-center justify-between gap-1">
+                    <p className="text-xs text-primary tabular-nums truncate">
                       +{formatRp(deltaDes)} bln ini
                     </p>
-                  )}
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => onEditAccount(acc)}
+                        aria-label={`Edit rekening ${acc.name}`}
+                        className="w-7 h-7 rounded-full glass-input flex items-center justify-center text-on-surface-muted hover:text-primary cursor-pointer transition-colors"
+                      >
+                        <Pencil className="w-3 h-3" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteAccount(acc)}
+                        aria-label={`Hapus rekening ${acc.name}`}
+                        className="w-7 h-7 rounded-full glass-input flex items-center justify-center text-on-surface-muted hover:text-coral cursor-pointer transition-colors"
+                      >
+                        <Trash2 className="w-3 h-3" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             );

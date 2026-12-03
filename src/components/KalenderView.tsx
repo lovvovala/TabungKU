@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Calendar, ChevronLeft, ChevronRight, Flame } from 'lucide-react';
+import { BellRing, Calendar, ChevronLeft, ChevronRight, Flame } from 'lucide-react';
 import { Account, Transaction } from '../types';
+import { getDebtMetrics, getDueDateReminders, hasDebtPaymentInMonth } from '../utils/debt';
 import { formatMonthYearTitle, formatRp, formatShortMonthYear } from '../utils/format';
 
 interface KalenderViewProps {
@@ -8,6 +9,7 @@ interface KalenderViewProps {
   transactions: Transaction[];
   onOpenQuickTxForDate: (isoDate: string) => void;
   onOpenFillPending: (tx: Transaction) => void;
+  onOpenPayDebt: (account: Account, suggestedAmount: number) => void;
 }
 
 interface CalendarEvent {
@@ -17,6 +19,7 @@ interface CalendarEvent {
   title: string;
   amountLabel: string;
   pendingTx?: Transaction;
+  payDebt?: { account: Account; suggestedAmount: number };
 }
 
 export const KalenderView: React.FC<KalenderViewProps> = ({
@@ -24,6 +27,7 @@ export const KalenderView: React.FC<KalenderViewProps> = ({
   transactions,
   onOpenQuickTxForDate,
   onOpenFillPending,
+  onOpenPayDebt,
 }) => {
   const [viewYear, setViewYear] = useState(2026);
   const [viewMonth0, setViewMonth0] = useState(11); // 11 = December 2026
@@ -71,20 +75,37 @@ export const KalenderView: React.FC<KalenderViewProps> = ({
       .forEach((debtAcc) => {
         const day = Math.min(daysInMonth, debtAcc.dueDay!);
         if (!map[day]) map[day] = [];
-        const isPaid = debtAcc.paidMonths?.includes(monthPrefix);
+        const debt = getDebtMetrics(debtAcc);
+        const isPaidThisMonth = hasDebtPaymentInMonth(debtAcc.id, transactions, monthPrefix);
+        const suggested =
+          debt.installmentTarget > 0
+            ? Math.min(debt.installmentTarget, debt.remainingDebt)
+            : debt.remainingDebt;
+
         map[day].push({
           id: `due-${debtAcc.id}-${monthPrefix}`,
           account: debtAcc.name,
           type: 'debt',
-          title: isPaid
-            ? `Cicilan ${debtAcc.name} (Lunas)`
-            : `Jatuh Tempo Cicilan ${debtAcc.name}`,
-          amountLabel: formatRp(debtAcc.monthlyTarget ?? debtAcc.balance),
+          title: debt.isPaidOff
+            ? `Cicilan ${debtAcc.name} (Lunas 100%)`
+            : isPaidThisMonth
+              ? `Cicilan ${debtAcc.name} (Sudah Bayar Bln Ini)`
+              : `Jatuh Tempo Cicilan ${debtAcc.name}`,
+          amountLabel: debt.isPaidOff ? 'Lunas' : formatRp(suggested),
+          payDebt:
+            !debt.isPaidOff && !isPaidThisMonth
+              ? { account: debtAcc, suggestedAmount: suggested }
+              : undefined,
         });
       });
 
     return map;
   }, [transactions, accounts, monthPrefix, daysInMonth]);
+
+  const dueReminders = useMemo(
+    () => getDueDateReminders(accounts, transactions),
+    [accounts, transactions]
+  );
 
   const safeSelectedDay = Math.min(selectedDay, daysInMonth);
   const selectedIsoDate = `${monthPrefix}-${String(safeSelectedDay).padStart(2, '0')}`;
@@ -150,6 +171,34 @@ export const KalenderView: React.FC<KalenderViewProps> = ({
           </button>
         </div>
       </header>
+
+      {/* Soft Coral Due-Date Notification Banner(s) */}
+      {dueReminders.map((rem) => (
+        <div
+          key={rem.account.id}
+          className="w-full rounded-2xl bg-coral-surface/95 border border-coral/40 p-3.5 flex items-center justify-between gap-2.5 shadow-lg"
+          role="status"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-full bg-coral text-on-coral flex items-center justify-center shrink-0">
+              <BellRing className="w-4 h-4" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-coral leading-snug">{rem.message}</p>
+              <p className="text-[11px] text-on-surface-muted tabular-nums mt-0.5">
+                Sisa utang: {formatRp(getDebtMetrics(rem.account).remainingDebt)}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onOpenPayDebt(rem.account, rem.suggestedAmount)}
+            className="px-3 py-1.5 rounded-full bg-coral text-on-coral text-xs font-semibold shrink-0 cursor-pointer hover:brightness-105 whitespace-nowrap"
+          >
+            Bayar Sekarang
+          </button>
+        </div>
+      ))}
 
       {/* Top Habit & Streak Glass Card */}
       <article className="bg-white/[0.08] backdrop-blur-xl border border-[#B6C6A9]/20 rounded-3xl shadow-xl p-4 flex items-center justify-between gap-2">
@@ -310,6 +359,16 @@ export const KalenderView: React.FC<KalenderViewProps> = ({
                       className="px-3 py-1.5 rounded-full bg-amber text-on-amber text-xs font-semibold shrink-0 cursor-pointer hover:brightness-105 whitespace-nowrap"
                     >
                       Isi Nominal →
+                    </button>
+                  ) : ev.payDebt ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenPayDebt(ev.payDebt!.account, ev.payDebt!.suggestedAmount)
+                      }
+                      className="px-3 py-1.5 rounded-full bg-coral text-on-coral text-xs font-semibold shrink-0 cursor-pointer hover:brightness-105 whitespace-nowrap"
+                    >
+                      Bayar {ev.amountLabel} →
                     </button>
                   ) : (
                     <span className={`text-xs font-bold tabular-nums shrink-0 ${badgeCls}`}>

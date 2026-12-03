@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Download, Pencil, ReceiptText, Search, Trash2 } from 'lucide-react';
 import { Account, Transaction } from '../types';
+import { getDebtMetrics, hasDebtPaymentInMonth } from '../utils/debt';
 import { exportRekapCsv } from '../utils/exportCsv';
 import { formatDisplayDate, formatRp, formatShortK } from '../utils/format';
 
@@ -240,7 +241,9 @@ export const RekapView: React.FC<RekapViewProps> = ({
 
                 {debtAccounts.map((acc) => {
                   const rowSum = acc.monthlyHistory.reduce((a, b) => a + b, 0);
-                  const paidDec = acc.paidMonths?.includes('2026-12');
+                  const debt = getDebtMetrics(acc);
+                  const paidDec =
+                    debt.isPaidOff || hasDebtPaymentInMonth(acc.id, transactions, '2026-12');
                   return (
                     <tr key={acc.id}>
                       <td className="sticky left-0 z-10 bg-surface-card px-3 py-2.5 font-semibold text-coral border-r border-outline whitespace-nowrap">
@@ -251,7 +254,13 @@ export const RekapView: React.FC<RekapViewProps> = ({
                           key={idx}
                           className="px-3 py-2.5 text-right tabular-nums text-coral whitespace-nowrap"
                         >
-                          {idx === 11 && val === 0 && !paidDec ? 'Belum' : formatShortK(val)}
+                          {idx === 11 && val === 0
+                            ? debt.isPaidOff
+                              ? 'Lunas'
+                              : !paidDec
+                                ? 'Belum'
+                                : formatShortK(val)
+                            : formatShortK(val)}
                         </td>
                       ))}
                       <td className="px-3 py-2.5 text-right tabular-nums font-bold text-coral whitespace-nowrap">

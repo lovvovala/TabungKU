@@ -1,4 +1,5 @@
 import { Account, Transaction } from '../types';
+import { getDebtMetrics, hasDebtPaymentInMonth } from './debt';
 import { formatDisplayDate } from './format';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -34,11 +35,14 @@ export function exportRekapCsv(accounts: Account[], transactions: Transaction[],
 
   debtAccounts.forEach((acc) => {
     const total = acc.monthlyHistory.reduce((s, v) => s + v, 0);
-    const paidDec = acc.paidMonths?.includes('2026-12');
+    const debt = getDebtMetrics(acc);
+    const paidDec = debt.isPaidOff || hasDebtPaymentInMonth(acc.id, transactions, '2026-12');
     lines.push(
       [
         `Bayar Utang ${acc.name}`,
-        ...acc.monthlyHistory.map((v, idx) => (idx === 11 && !paidDec && v === 0 ? 'Belum' : v)),
+        ...acc.monthlyHistory.map((v, idx) =>
+          idx === 11 && v === 0 ? (debt.isPaidOff ? 'Lunas' : !paidDec ? 'Belum' : 0) : v
+        ),
         total,
       ]
         .map(escapeCsvCell)

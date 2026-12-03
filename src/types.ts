@@ -11,6 +11,7 @@ export interface UserAccount {
   username: string;
   password: string;
   pin: string;
+  biometricEnabled?: boolean;
 }
 
 export interface SessionState {
@@ -21,7 +22,15 @@ export interface Account {
   id: string;
   name: string;
   category: AccountCategory;
+  /** For SAVINGS: current balance. For DEBT: remainingDebt (Sisa Utang = max(0, totalDebt - totalPaid)). */
   balance: number;
+  /** DEBT only: total principal debt amount (Total Pokok Utang) */
+  totalDebt?: number;
+  /** DEBT only: cumulative paid amount (Total Terbayar) */
+  totalPaid?: number;
+  /** DEBT only: optional installment reference per month/period (Patokan Cicilan) */
+  installmentTarget?: number;
+  /** Legacy field kept for backward-compatible migration */
   monthlyTarget?: number;
   dueDay?: number;
   paidMonths?: string[]; // YYYY-MM strings e.g. '2026-12'
@@ -48,6 +57,7 @@ export interface Goal {
   pacing: string;
   current: number;
   target: number;
+  deadline?: string; // YYYY-MM-DD
   isPriority?: boolean;
 }
 

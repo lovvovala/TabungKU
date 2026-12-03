@@ -11,7 +11,12 @@ import {
   UserAccount,
   UserVaultData,
 } from '../types';
-import { calculateGoalPacing } from '../utils/format';
+import { calculateGoalPacing, formatRp } from '../utils/format';
+import {
+  getNetSavings,
+  getTotalGoalAllocated,
+  reconcileGoalAllocations,
+} from '../utils/savings';
 
 const USERS_KEY = 'tabungku_users';
 const SESSION_KEY = 'tabungku_session';
@@ -23,9 +28,10 @@ const DEMO_USER: UserAccount = {
   username: 'rahma.putri',
   password: 'rahma123',
   pin: '123456',
+  biometricEnabled: false,
 };
 
-function createTemplateAccounts(): Account[] {
+function createRahmaTemplateAccounts(): Account[] {
   return [
     {
       id: 'a1',
@@ -53,6 +59,9 @@ function createTemplateAccounts(): Account[] {
       name: 'BTN',
       category: 'DEBT',
       balance: 850000,
+      totalDebt: 10200000,
+      totalPaid: 9350000,
+      installmentTarget: 850000,
       monthlyTarget: 850000,
       dueDay: 20,
       paidMonths: [
@@ -73,11 +82,54 @@ function createTemplateAccounts(): Account[] {
   ];
 }
 
+function createZeroTemplateAccounts(initialBalance = 0): Account[] {
+  const safeInitial = Math.max(0, initialBalance);
+  const firstHistory = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, safeInitial];
+  const zeroHistory = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+  return [
+    {
+      id: 'a1',
+      name: 'SeaBank',
+      category: 'SAVINGS',
+      balance: safeInitial,
+      monthlyHistory: firstHistory,
+    },
+    {
+      id: 'a2',
+      name: 'GoPay',
+      category: 'SAVINGS',
+      balance: 0,
+      monthlyHistory: [...zeroHistory],
+    },
+    {
+      id: 'a3',
+      name: 'blu BCA',
+      category: 'SAVINGS',
+      balance: 0,
+      monthlyHistory: [...zeroHistory],
+    },
+    {
+      id: 'a4',
+      name: 'BTN',
+      category: 'DEBT',
+      balance: 0,
+      totalDebt: 0,
+      totalPaid: 0,
+      installmentTarget: 0,
+      monthlyTarget: 0,
+      dueDay: 20,
+      paidMonths: [],
+      monthlyHistory: [...zeroHistory],
+    },
+  ];
+}
+
 function createRahmaSeedData(): UserVaultData {
   return {
     selectedMonth: 'Des 2026',
     hiddenBalance: false,
-    accounts: createTemplateAccounts(),
+    accounts: createRahmaTemplateAccounts(),
     transactions: [
       {
         id: 't1',
@@ -149,7 +201,7 @@ function createRahmaSeedData(): UserVaultData {
         title: 'Dana Darurat 2027',
         freq: 'Mingguan',
         pacing: 'Rp 150.000 / minggu',
-        current: 14850000,
+        current: 10000000,
         target: 20000000,
         isPriority: true,
       },
@@ -158,18 +210,33 @@ function createRahmaSeedData(): UserVaultData {
         title: 'Liburan & Healing',
         freq: 'Bulanan',
         pacing: 'Rp 600.000 / bulan',
-        current: 3200000,
+        current: 2850000,
         target: 8000000,
       },
     ],
   };
 }
 
-function createEmptyUserVault(useTemplate: boolean): UserVaultData {
+function createEmptyUserVault(useTemplate: boolean, initialBalance = 0): UserVaultData {
+  const safeInitial = Math.max(0, initialBalance);
+  const accounts: Account[] = useTemplate
+    ? createZeroTemplateAccounts(safeInitial)
+    : safeInitial > 0
+      ? [
+          {
+            id: 'a' + Date.now(),
+            name: 'Tabungan Utama',
+            category: 'SAVINGS',
+            balance: safeInitial,
+            monthlyHistory: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, safeInitial],
+          },
+        ]
+      : [];
+
   return {
     selectedMonth: 'Des 2026',
     hiddenBalance: false,
-    accounts: useTemplate ? createTemplateAccounts() : [],
+    accounts,
     transactions: [],
     goals: [],
   };
@@ -202,6 +269,39 @@ function readSession(): SessionState | null {
   }
 }
 
+function migrateAccounts(rawAccounts: Account[]): Account[] {
+  return rawAccounts.map((acc) => {
+    if (acc.category !== 'DEBT') return acc;
+    const installmentTarget = Math.max(0, acc.installmentTarget ?? acc.monthlyTarget ?? 0);
+    if (acc.totalDebt !== undefined && acc.totalPaid !== undefined) {
+      const safeDebt = Math.max(0, acc.totalDebt);
+      const safePaid = Math.max(0, acc.totalPaid);
+      return {
+        ...acc,
+        totalDebt: safeDebt,
+        totalPaid: safePaid,
+        balance: Math.max(0, safeDebt - safePaid),
+        installmentTarget,
+        monthlyTarget: installmentTarget,
+      };
+    }
+
+    const paidFromHistory = (acc.monthlyHistory ?? []).reduce((s, v) => s + (v || 0), 0);
+    const totalPaid = Math.max(0, acc.totalPaid ?? paidFromHistory);
+    const remaining = Math.max(0, acc.balance ?? 0);
+    const totalDebt = Math.max(0, acc.totalDebt ?? remaining + totalPaid);
+
+    return {
+      ...acc,
+      totalDebt,
+      totalPaid,
+      balance: Math.max(0, totalDebt - totalPaid),
+      installmentTarget,
+      monthlyTarget: installmentTarget,
+    };
+  });
+}
+
 function readVaultData(userId: string): UserVaultData {
   try {
     const raw = localStorage.getItem(dataKey(userId));
@@ -209,12 +309,16 @@ function readVaultData(userId: string): UserVaultData {
       return userId === DEMO_USER.id ? createRahmaSeedData() : createEmptyUserVault(false);
     }
     const parsed = JSON.parse(raw) as Partial<UserVaultData>;
+    const migratedAccounts = Array.isArray(parsed.accounts)
+      ? migrateAccounts(parsed.accounts)
+      : [];
+    const rawGoals = Array.isArray(parsed.goals) ? parsed.goals : [];
     return {
       selectedMonth: parsed.selectedMonth ?? 'Des 2026',
       hiddenBalance: Boolean(parsed.hiddenBalance),
-      accounts: Array.isArray(parsed.accounts) ? parsed.accounts : [],
+      accounts: migratedAccounts,
       transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
-      goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+      goals: reconcileGoalAllocations(migratedAccounts, rawGoals),
     };
   } catch {
     return createEmptyUserVault(false);
@@ -243,12 +347,21 @@ function applyTransactionImpact(
     if (acc.id !== tx.accountId) return acc;
     const nextHistory = [...acc.monthlyHistory];
     if (tx.type === 'btn' || acc.category === 'DEBT') {
+      const currentPaid = Math.max(0, acc.totalPaid ?? 0);
+      const currentTotalDebt = Math.max(0, acc.totalDebt ?? acc.balance + currentPaid);
+      const nextPaid = Math.max(0, currentPaid + amt);
+      const nextRemaining = Math.max(0, currentTotalDebt - nextPaid);
+
       nextHistory[monthIdx] = Math.max(0, (nextHistory[monthIdx] || 0) + amt);
       const existingPaid = new Set(acc.paidMonths ?? []);
       if (direction === 1) existingPaid.add(ym);
-      else existingPaid.delete(ym);
+      else if (nextHistory[monthIdx] <= 0) existingPaid.delete(ym);
+
       return {
         ...acc,
+        totalDebt: currentTotalDebt,
+        totalPaid: nextPaid,
+        balance: nextRemaining,
         paidMonths: Array.from(existingPaid),
         monthlyHistory: nextHistory,
       };
@@ -272,14 +385,20 @@ function applyTransactionImpact(
     };
   });
 
-  const nextGoals =
-    tx.goalId && tx.type === 'setor'
+  const targetAcc = accounts.find((a) => a.id === tx.accountId);
+  const isSavingsSetor = tx.type === 'setor' && targetAcc?.category === 'SAVINGS';
+
+  const rawNextGoals =
+    tx.goalId && isSavingsSetor
       ? goals.map((g) =>
           g.id === tx.goalId ? { ...g, current: Math.max(0, g.current + amt) } : g
         )
       : goals;
 
-  return { accounts: nextAccounts, goals: nextGoals };
+  return {
+    accounts: nextAccounts,
+    goals: reconcileGoalAllocations(nextAccounts, rawNextGoals),
+  };
 }
 
 export function useTabungKuStore() {
@@ -346,6 +465,7 @@ export function useTabungKuStore() {
       password: string;
       pin: string;
       useStarterTemplate: boolean;
+      initialBalance?: number;
     }): { ok: boolean; user?: UserAccount; error?: string } => {
       const cleanUsername = payload.username.trim().toLowerCase();
       if (users.some((u) => u.username.toLowerCase() === cleanUsername)) {
@@ -361,8 +481,12 @@ export function useTabungKuStore() {
         username: cleanUsername,
         password: payload.password,
         pin: payload.pin,
+        biometricEnabled: false,
       };
-      const initialVault = createEmptyUserVault(payload.useStarterTemplate);
+      const initialVault = createEmptyUserVault(
+        payload.useStarterTemplate,
+        payload.initialBalance ?? 0
+      );
 
       setUsers((prev) => [...prev, newUser]);
       try {
@@ -381,6 +505,81 @@ export function useTabungKuStore() {
     setSession(null);
   }, []);
 
+  const resetUserPassword = useCallback(
+    (payload: {
+      username: string;
+      fullName: string;
+      newPassword: string;
+    }): { ok: boolean; user?: UserAccount; error?: string } => {
+      const cleanUser = payload.username.trim().toLowerCase();
+      const cleanName = payload.fullName.trim().toLowerCase();
+      if (!cleanUser || !cleanName) {
+        return { ok: false, error: 'Masukkan username dan nama lengkap akun Anda.' };
+      }
+      const found = users.find((u) => u.username.toLowerCase() === cleanUser);
+      if (!found) {
+        return { ok: false, error: 'Username tidak ditemukan.' };
+      }
+      if (found.fullName.trim().toLowerCase() !== cleanName) {
+        return { ok: false, error: 'Nama lengkap tidak sesuai dengan akun tersebut.' };
+      }
+      if (!payload.newPassword.trim()) {
+        return { ok: false, error: 'Masukkan kata sandi baru.' };
+      }
+      const updatedUser: UserAccount = { ...found, password: payload.newPassword };
+      setUsers((prev) => prev.map((u) => (u.id === found.id ? updatedUser : u)));
+      return { ok: true, user: updatedUser };
+    },
+    [users]
+  );
+
+  const resetUserPin = useCallback(
+    (payload: {
+      userId: string;
+      password: string;
+      newPin: string;
+    }): { ok: boolean; error?: string } => {
+      const found = users.find((u) => u.id === payload.userId);
+      if (!found) {
+        return { ok: false, error: 'Akun tidak ditemukan.' };
+      }
+      if (found.password !== payload.password) {
+        return { ok: false, error: 'Kata sandi akun tidak sesuai.' };
+      }
+      if (!/^\d{6}$/.test(payload.newPin)) {
+        return { ok: false, error: 'PIN baru harus terdiri dari tepat 6 angka.' };
+      }
+      setUsers((prev) =>
+        prev.map((u) => (u.id === found.id ? { ...u, pin: payload.newPin } : u))
+      );
+      return { ok: true };
+    },
+    [users]
+  );
+
+  const setUserBiometricEnabled = useCallback(
+    (payload: {
+      userId: string;
+      pin?: string;
+      enabled: boolean;
+    }): { ok: boolean; error?: string } => {
+      const found = users.find((u) => u.id === payload.userId);
+      if (!found) {
+        return { ok: false, error: 'Akun tidak ditemukan.' };
+      }
+      if (payload.enabled && found.pin !== payload.pin) {
+        return { ok: false, error: 'PIN 6-digit tidak sesuai. Konfirmasi PIN untuk mengaktifkan.' };
+      }
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === found.id ? { ...u, biometricEnabled: payload.enabled } : u
+        )
+      );
+      return { ok: true };
+    },
+    [users]
+  );
+
   const setSelectedMonth = useCallback((selectedMonth: MonthFilter) => {
     setVault((prev) => ({ ...prev, selectedMonth }));
   }, []);
@@ -394,6 +593,8 @@ export function useTabungKuStore() {
       name: string;
       category: AccountCategory;
       balance: number;
+      totalDebt?: number;
+      installmentTarget?: number;
       monthlyTarget?: number;
       dueDay?: number;
     }) => {
@@ -401,13 +602,22 @@ export function useTabungKuStore() {
       if (payload.category === 'SAVINGS') {
         monthlyHistory[11] = Math.max(0, payload.balance);
       }
+      const isDebt = payload.category === 'DEBT';
+      const safeTotalDebt = isDebt ? Math.max(0, payload.totalDebt ?? payload.balance) : 0;
+      const safeInstallment = isDebt
+        ? Math.max(0, payload.installmentTarget ?? payload.monthlyTarget ?? 0)
+        : 0;
+
       const newAcc: Account = {
         id: 'a' + Date.now(),
         name: payload.name.trim(),
         category: payload.category,
-        balance: Math.max(0, payload.balance),
-        monthlyTarget: payload.category === 'DEBT' ? Math.max(0, payload.monthlyTarget ?? payload.balance) : undefined,
-        dueDay: payload.dueDay,
+        balance: isDebt ? safeTotalDebt : Math.max(0, payload.balance),
+        totalDebt: isDebt ? safeTotalDebt : undefined,
+        totalPaid: isDebt ? 0 : undefined,
+        installmentTarget: isDebt ? safeInstallment : undefined,
+        monthlyTarget: isDebt ? safeInstallment : undefined,
+        dueDay: isDebt ? payload.dueDay : undefined,
         paidMonths: [],
         monthlyHistory,
       };
@@ -420,47 +630,101 @@ export function useTabungKuStore() {
     []
   );
 
-  const payMonthlyDebt = useCallback((accountId: string, ym = '2026-12') => {
-    setVault((prev) => {
-      const debtAcc = prev.accounts.find((a) => a.id === accountId);
-      if (!debtAcc) return prev;
-      const alreadyPaid = debtAcc.paidMonths?.includes(ym);
-      const amount = debtAcc.monthlyTarget ?? debtAcc.balance;
-      const monthIdx = Number(ym.split('-')[1]) - 1;
+  const updateAccount = useCallback(
+    (
+      accountId: string,
+      payload: {
+        name: string;
+        category: AccountCategory;
+        balance: number;
+        totalDebt?: number;
+        installmentTarget?: number;
+        monthlyTarget?: number;
+        dueDay?: number;
+      }
+    ) => {
+      const cleanName = payload.name.trim();
+      if (!cleanName) return;
+      setVault((prev) => {
+        const nextAccounts = prev.accounts.map((acc) => {
+          if (acc.id !== accountId) return acc;
+          if (payload.category === 'DEBT') {
+            const safeTotalDebt = Math.max(0, payload.totalDebt ?? payload.balance);
+            const existingPaid = acc.category === 'DEBT' ? Math.max(0, acc.totalPaid ?? 0) : 0;
+            const safeInstallment = Math.max(
+              0,
+              payload.installmentTarget ?? payload.monthlyTarget ?? 0
+            );
+            return {
+              ...acc,
+              name: cleanName,
+              category: 'DEBT' as AccountCategory,
+              totalDebt: safeTotalDebt,
+              totalPaid: existingPaid,
+              balance: Math.max(0, safeTotalDebt - existingPaid),
+              installmentTarget: safeInstallment,
+              monthlyTarget: safeInstallment,
+              dueDay: payload.dueDay,
+            };
+          }
 
-      if (alreadyPaid) {
-        const accounts = prev.accounts.map((a) => {
-          if (a.id !== accountId) return a;
-          const nextHistory = [...a.monthlyHistory];
-          nextHistory[monthIdx] = 0;
+          const nextBal = Math.max(0, payload.balance);
           return {
-            ...a,
-            paidMonths: (a.paidMonths ?? []).filter((m) => m !== ym),
-            monthlyHistory: nextHistory,
+            ...acc,
+            name: cleanName,
+            category: 'SAVINGS' as AccountCategory,
+            balance: nextBal,
+            totalDebt: undefined,
+            totalPaid: undefined,
+            installmentTarget: undefined,
+            monthlyTarget: undefined,
+            dueDay: undefined,
           };
         });
-        return { ...prev, accounts };
-      }
 
-      const newTx: Transaction = {
-        id: 't' + Date.now(),
-        date: `${ym}-${String(debtAcc.dueDay ?? 20).padStart(2, '0')}`,
-        accountId: debtAcc.id,
-        accountName: debtAcc.name,
-        type: 'btn',
-        amount,
-        isAmountPending: false,
-        note: `Bayar cicilan ${debtAcc.name}`,
-      };
+        return {
+          ...prev,
+          accounts: nextAccounts,
+          goals: reconcileGoalAllocations(nextAccounts, prev.goals),
+          transactions: prev.transactions.map((tx) =>
+            tx.accountId === accountId ? { ...tx, accountName: cleanName } : tx
+          ),
+        };
+      });
+    },
+    []
+  );
 
-      const { accounts, goals } = applyTransactionImpact(prev.accounts, prev.goals, newTx, 1);
+  const deleteAccount = useCallback((accountId: string) => {
+    setVault((prev) => {
+      const nextAccounts = prev.accounts.filter((acc) => acc.id !== accountId);
       return {
         ...prev,
-        accounts,
-        goals,
-        transactions: [newTx, ...prev.transactions],
+        accounts: nextAccounts,
+        goals: reconcileGoalAllocations(nextAccounts, prev.goals),
+        transactions: prev.transactions.filter((tx) => tx.accountId !== accountId),
       };
     });
+  }, []);
+
+  const resetUserVaultData = useCallback(() => {
+    setVault((prev) => ({
+      ...prev,
+      selectedMonth: 'Des 2026',
+      hiddenBalance: false,
+      accounts: prev.accounts.map((acc) => ({
+        ...acc,
+        balance: 0,
+        totalDebt: acc.category === 'DEBT' ? 0 : undefined,
+        totalPaid: acc.category === 'DEBT' ? 0 : undefined,
+        installmentTarget: acc.category === 'DEBT' ? 0 : undefined,
+        monthlyTarget: acc.category === 'DEBT' ? 0 : undefined,
+        paidMonths: [],
+        monthlyHistory: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      })),
+      transactions: [],
+      goals: [],
+    }));
   }, []);
 
   const addTransaction = useCallback(
@@ -595,29 +859,139 @@ export function useTabungKuStore() {
   }, []);
 
   const addGoal = useCallback(
-    (payload: { title: string; target: number; freq: GoalFrequency; pacing?: string }) => {
+    (payload: {
+      title: string;
+      target: number;
+      current?: number;
+      freq: GoalFrequency;
+      deadline?: string;
+      pacing?: string;
+    }) => {
       const target = Math.max(1, payload.target);
-      const newGoal: Goal = {
-        id: 'g' + Date.now(),
-        title: payload.title.trim(),
-        freq: payload.freq,
-        pacing: payload.pacing?.trim() || calculateGoalPacing(target, payload.freq),
-        current: 0,
-        target,
-      };
-      setVault((prev) => ({ ...prev, goals: [...prev.goals, newGoal] }));
-      return newGoal;
+      const requestedCurrent = Math.max(0, payload.current ?? 0);
+      const newGoalId = 'g' + Date.now();
+
+      setVault((prev) => {
+        const netSavings = getNetSavings(prev.accounts);
+        const totalAllocated = getTotalGoalAllocated(prev.goals);
+        const maxAlloc = Math.max(0, netSavings - totalAllocated);
+        const safeCurrent = Math.min(requestedCurrent, maxAlloc);
+        const remaining = Math.max(0, target - safeCurrent);
+
+        const newGoal: Goal = {
+          id: newGoalId,
+          title: payload.title.trim(),
+          freq: payload.freq,
+          pacing: payload.pacing?.trim() || calculateGoalPacing(remaining, payload.freq),
+          current: safeCurrent,
+          target,
+          deadline: payload.deadline?.trim() || undefined,
+        };
+
+        const nextGoals = reconcileGoalAllocations(prev.accounts, [...prev.goals, newGoal]);
+        return { ...prev, goals: nextGoals };
+      });
     },
     []
   );
 
-  const allocateToGoal = useCallback((goalId: string, amount: number) => {
-    if (amount <= 0) return;
+  const updateGoal = useCallback(
+    (
+      goalId: string,
+      payload: {
+        title: string;
+        target: number;
+        current: number;
+        freq: GoalFrequency;
+        deadline?: string;
+        pacing?: string;
+      }
+    ) => {
+      const cleanTitle = payload.title.trim();
+      if (!cleanTitle) return;
+      const safeTarget = Math.max(1, payload.target);
+      const requestedCurrent = Math.max(0, payload.current);
+
+      setVault((prev) => {
+        const netSavings = getNetSavings(prev.accounts);
+        const otherAllocated = prev.goals
+          .filter((g) => g.id !== goalId)
+          .reduce((sum, g) => sum + Math.max(0, g.current || 0), 0);
+        const maxAllowed = Math.max(0, netSavings - otherAllocated);
+        const safeCurrent = Math.min(requestedCurrent, maxAllowed);
+        const remaining = Math.max(0, safeTarget - safeCurrent);
+
+        const nextGoals = prev.goals.map((g) =>
+          g.id === goalId
+            ? {
+                ...g,
+                title: cleanTitle,
+                target: safeTarget,
+                current: safeCurrent,
+                freq: payload.freq,
+                deadline: payload.deadline?.trim() || undefined,
+                pacing: payload.pacing?.trim() || calculateGoalPacing(remaining, payload.freq),
+              }
+            : g
+        );
+
+        return {
+          ...prev,
+          goals: reconcileGoalAllocations(prev.accounts, nextGoals),
+        };
+      });
+    },
+    []
+  );
+
+  const deleteGoal = useCallback((goalId: string) => {
     setVault((prev) => ({
       ...prev,
-      goals: prev.goals.map((g) => (g.id === goalId ? { ...g, current: g.current + amount } : g)),
+      goals: prev.goals.filter((g) => g.id !== goalId),
+      transactions: prev.transactions.map((tx) =>
+        tx.goalId === goalId ? { ...tx, goalId: undefined } : tx
+      ),
     }));
   }, []);
+
+  const allocateToGoal = useCallback(
+    (goalId: string, amount: number): { ok: boolean; error?: string; allocated?: number } => {
+      if (amount <= 0) {
+        return { ok: false, error: 'Masukkan nominal setoran yang valid.' };
+      }
+
+      const netSavings = getNetSavings(vault.accounts);
+      const totalAllocated = getTotalGoalAllocated(vault.goals);
+      const unallocated = Math.max(0, netSavings - totalAllocated);
+
+      if (amount > unallocated) {
+        return {
+          ok: false,
+          error: `Nominal melebihi Dana Belum Teralokasi (${formatRp(unallocated)}).`,
+        };
+      }
+
+      setVault((prev) => {
+        const prevNet = getNetSavings(prev.accounts);
+        const prevAlloc = getTotalGoalAllocated(prev.goals);
+        const maxAlloc = Math.max(0, prevNet - prevAlloc);
+        const safeAdd = Math.min(amount, maxAlloc);
+        if (safeAdd <= 0) return prev;
+
+        const nextGoals = prev.goals.map((g) =>
+          g.id === goalId ? { ...g, current: g.current + safeAdd } : g
+        );
+
+        return {
+          ...prev,
+          goals: reconcileGoalAllocations(prev.accounts, nextGoals),
+        };
+      });
+
+      return { ok: true, allocated: amount };
+    },
+    [vault.accounts, vault.goals]
+  );
 
   return {
     users,
@@ -627,15 +1001,22 @@ export function useTabungKuStore() {
     loginUser,
     registerUser,
     logoutSession,
+    resetUserPassword,
+    resetUserPin,
+    setUserBiometricEnabled,
     setSelectedMonth,
     toggleHiddenBalance,
     addAccount,
-    payMonthlyDebt,
+    updateAccount,
+    deleteAccount,
+    resetUserVaultData,
     addTransaction,
     updateTransaction,
     deleteTransaction,
     resolvePendingTransaction,
     addGoal,
+    updateGoal,
+    deleteGoal,
     allocateToGoal,
   };
 }

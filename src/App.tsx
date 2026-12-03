@@ -6,7 +6,9 @@ import { KalenderView } from './components/KalenderView';
 import {
   AddAccountModal,
   AddGoalModal,
+  ConfirmDeleteModal,
   FillPendingModal,
+  ProfileSettingsModal,
   QuickTransactionModal,
 } from './components/Modals';
 import { MobileBottomNav } from './components/Navigation';
@@ -17,8 +19,25 @@ import { RekapView } from './components/RekapView';
 import { SplashScreen } from './components/SplashScreen';
 import { Toast } from './components/Toast';
 import { useTabungKuStore } from './store/useTabungKuStore';
-import { AppTab, ScreenRoute, Transaction } from './types';
+import {
+  Account,
+  AccountCategory,
+  AppTab,
+  Goal,
+  ScreenRoute,
+  Transaction,
+  TransactionType,
+} from './types';
 import { formatRp } from './utils/format';
+import { getNetSavings, getTotalGoalAllocated } from './utils/savings';
+
+function getLocalTodayIso(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
 
 export default function App() {
   const {
@@ -29,15 +48,22 @@ export default function App() {
     loginUser,
     registerUser,
     logoutSession,
+    resetUserPassword,
+    resetUserPin,
+    setUserBiometricEnabled,
     setSelectedMonth,
     toggleHiddenBalance,
     addAccount,
-    payMonthlyDebt,
+    updateAccount,
+    deleteAccount,
+    resetUserVaultData,
     addTransaction,
     updateTransaction,
     deleteTransaction,
     resolvePendingTransaction,
     addGoal,
+    updateGoal,
+    deleteGoal,
     allocateToGoal,
   } = useTabungKuStore();
 
@@ -46,11 +72,24 @@ export default function App() {
   const [activeMenuNotice, setActiveMenuNotice] = useState<AppTab | null>(null);
 
   const [quickTxOpen, setQuickTxOpen] = useState(false);
-  const [quickTxDate, setQuickTxDate] = useState('2026-12-02');
+  const [quickTxDate, setQuickTxDate] = useState(getLocalTodayIso);
+  const [quickTxType, setQuickTxType] = useState<TransactionType>('setor');
+  const [quickTxAccountId, setQuickTxAccountId] = useState<string | undefined>(undefined);
+  const [quickTxAmount, setQuickTxAmount] = useState<number | undefined>(undefined);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
   const [addAccountOpen, setAddAccountOpen] = useState(false);
+  const [addAccountDefaultCategory, setAddAccountDefaultCategory] =
+    useState<AccountCategory>('SAVINGS');
+  const [editingAccount, setEditingAccount] = useState<Account | null>(null);
+  const [profileSettingsOpen, setProfileSettingsOpen] = useState(false);
   const [addGoalOpen, setAddGoalOpen] = useState(false);
+  const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
   const [pendingTxToFill, setPendingTxToFill] = useState<Transaction | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<
+    | { kind: 'goal'; goal: Goal }
+    | { kind: 'account'; account: Account }
+    | null
+  >(null);
 
   const [toast, setToast] = useState<{
     message: string;
@@ -86,7 +125,19 @@ export default function App() {
 
   const handleOpenQuickTxForDate = useCallback((isoDate: string) => {
     setEditingTx(null);
+    setQuickTxType('setor');
+    setQuickTxAccountId(undefined);
+    setQuickTxAmount(undefined);
     setQuickTxDate(isoDate);
+    setQuickTxOpen(true);
+  }, []);
+
+  const handleOpenPayDebt = useCallback((account: Account, suggestedAmount: number) => {
+    setEditingTx(null);
+    setQuickTxType('btn');
+    setQuickTxAccountId(account.id);
+    setQuickTxAmount(suggestedAmount > 0 ? suggestedAmount : undefined);
+    setQuickTxDate(getLocalTodayIso());
     setQuickTxOpen(true);
   }, []);
 
@@ -128,13 +179,22 @@ export default function App() {
             }
             return res;
           }}
+          onResetPassword={(payload) => {
+            const res = resetUserPassword(payload);
+            if (res.ok && res.user) {
+              showToast(`Kata sandi ${res.user.fullName} berhasil diperbarui`, 'check');
+            }
+            return res;
+          }}
         />
       )}
 
       {route === 'pin' && activeUser && (
         <PinLockScreen
+          userId={activeUser.id}
           userName={activeUser.fullName}
           expectedPin={activeUser.pin}
+          biometricEnabled={Boolean(activeUser.biometricEnabled)}
           onUnlock={(method) => {
             showToast(
               method === 'biometric'
@@ -145,6 +205,17 @@ export default function App() {
             setRoute('app');
           }}
           onSwitchAccount={handleSwitchAccount}
+          onResetPin={(password, newPin) => {
+            const res = resetUserPin({
+              userId: activeUser.id,
+              password,
+              newPin,
+            });
+            if (res.ok) {
+              showToast('PIN 6-digit baru tersimpan — Masukkan PIN baru Anda', 'check');
+            }
+            return res;
+          }}
         />
       )}
 
@@ -176,22 +247,21 @@ export default function App() {
                   showToast('Aplikasi dikunci — Masukkan PIN untuk membuka', 'lock');
                   setRoute('pin');
                 }}
-                onOpenQuickTx={() => handleOpenQuickTxForDate('2026-12-02')}
-                onOpenAddAccount={() => setAddAccountOpen(true)}
-                onOpenFillPending={(tx) => setPendingTxToFill(tx)}
-                onPayMonthlyDebt={(accId) => {
-                  const acc = vault.accounts.find((a) => a.id === accId);
-                  const wasPaid = acc?.paidMonths?.includes('2026-12');
-                  payMonthlyDebt(accId, '2026-12');
-                  if (acc) {
-                    showToast(
-                      !wasPaid
-                        ? `Cicilan ${acc.name} ditandai Lunas ✓`
-                        : 'Status cicilan dikembalikan ke Belum Lunas'
-                    );
-                  }
+                onOpenQuickTx={() => handleOpenQuickTxForDate(getLocalTodayIso())}
+                onOpenAddAccount={() => {
+                  setEditingAccount(null);
+                  setAddAccountDefaultCategory('SAVINGS');
+                  setAddAccountOpen(true);
                 }}
+                onEditAccount={(acc) => {
+                  setEditingAccount(acc);
+                  setAddAccountOpen(true);
+                }}
+                onDeleteAccount={(acc) => setConfirmDelete({ kind: 'account', account: acc })}
+                onOpenFillPending={(tx) => setPendingTxToFill(tx)}
+                onOpenPayDebt={handleOpenPayDebt}
                 onNavigateGoals={() => handleSelectTab('goals')}
+                onOpenProfileSettings={() => setProfileSettingsOpen(true)}
               />
             )}
 
@@ -201,17 +271,41 @@ export default function App() {
                 transactions={vault.transactions}
                 onOpenQuickTxForDate={handleOpenQuickTxForDate}
                 onOpenFillPending={(tx) => setPendingTxToFill(tx)}
+                onOpenPayDebt={handleOpenPayDebt}
               />
             )}
 
             {activeTab === 'goals' && (
               <GoalsView
+                accounts={vault.accounts}
                 goals={vault.goals}
-                onOpenNewGoal={() => setAddGoalOpen(true)}
-                onAllocateToGoal={(goalId, amt) => {
-                  allocateToGoal(goalId, amt);
-                  showToast(`Setoran ${formatRp(amt)} ke Goal berhasil`);
+                onOpenNewGoal={() => {
+                  setEditingGoal(null);
+                  setAddGoalOpen(true);
                 }}
+                onEditGoal={(goal) => {
+                  setEditingGoal(goal);
+                  setAddGoalOpen(true);
+                }}
+                onDeleteGoal={(goal) => setConfirmDelete({ kind: 'goal', goal })}
+                onAllocateToGoal={(goalId, amt) => {
+                  const res = allocateToGoal(goalId, amt);
+                  if (res.ok) {
+                    showToast(`Setoran ${formatRp(amt)} ke Goal berhasil`);
+                  }
+                  return res;
+                }}
+                onOpenPayDebt={handleOpenPayDebt}
+                onOpenAddDebtAccount={() => {
+                  setEditingAccount(null);
+                  setAddAccountDefaultCategory('DEBT');
+                  setAddAccountOpen(true);
+                }}
+                onEditAccount={(acc) => {
+                  setEditingAccount(acc);
+                  setAddAccountOpen(true);
+                }}
+                onDeleteAccount={(acc) => setConfirmDelete({ kind: 'account', account: acc })}
               />
             )}
 
@@ -224,6 +318,9 @@ export default function App() {
                 onOpenFillPending={(tx) => setPendingTxToFill(tx)}
                 onEditTransaction={(tx) => {
                   setEditingTx(tx);
+                  setQuickTxType(tx.type);
+                  setQuickTxAccountId(undefined);
+                  setQuickTxAmount(undefined);
                   setQuickTxDate(tx.date);
                   setQuickTxOpen(true);
                 }}
@@ -239,7 +336,7 @@ export default function App() {
             activeTab={activeTab}
             activeMenuNotice={activeMenuNotice}
             onSelectTab={handleSelectTab}
-            onQuickAdd={() => handleOpenQuickTxForDate('2026-12-02')}
+            onQuickAdd={() => handleOpenQuickTxForDate(getLocalTodayIso())}
           />
 
           <QuickTransactionModal
@@ -247,10 +344,16 @@ export default function App() {
             accounts={vault.accounts}
             goals={vault.goals}
             initialDate={quickTxDate}
+            initialType={quickTxType}
+            initialAccountId={quickTxAccountId}
+            initialAmount={quickTxAmount}
             editingTx={editingTx}
             onClose={() => {
               setQuickTxOpen(false);
               setEditingTx(null);
+              setQuickTxType('setor');
+              setQuickTxAccountId(undefined);
+              setQuickTxAmount(undefined);
             }}
             onSubmit={(payload) => {
               if (editingTx) {
@@ -267,12 +370,67 @@ export default function App() {
             }}
           />
 
+          <ProfileSettingsModal
+            open={profileSettingsOpen}
+            user={activeUser}
+            accounts={vault.accounts}
+            transactionsCount={vault.transactions.length}
+            goalsCount={vault.goals.length}
+            onClose={() => setProfileSettingsOpen(false)}
+            onAddAccount={() => {
+              setEditingAccount(null);
+              setAddAccountDefaultCategory('SAVINGS');
+              setAddAccountOpen(true);
+            }}
+            onEditAccount={(acc) => {
+              setEditingAccount(acc);
+              setAddAccountOpen(true);
+            }}
+            onDeleteAccount={(accountId) => {
+              const target = vault.accounts.find((a) => a.id === accountId);
+              if (target) {
+                setConfirmDelete({ kind: 'account', account: target });
+              }
+            }}
+            onResetAllData={() => {
+              resetUserVaultData();
+              showToast('Semua data dikosongkan — Saldo direset ke Rp 0');
+            }}
+            onSwitchAccount={handleSwitchAccount}
+            onToggleBiometric={(enabled, pin) => {
+              const res = setUserBiometricEnabled({
+                userId: activeUser.id,
+                pin,
+                enabled,
+              });
+              if (res.ok) {
+                showToast(
+                  enabled
+                    ? 'Kunci sidik jari diaktifkan'
+                    : 'Kunci sidik jari dinonaktifkan',
+                  'check'
+                );
+              }
+              return res;
+            }}
+          />
+
           <AddAccountModal
             open={addAccountOpen}
-            onClose={() => setAddAccountOpen(false)}
+            editingAccount={editingAccount}
+            defaultCategory={addAccountDefaultCategory}
+            onClose={() => {
+              setAddAccountOpen(false);
+              setEditingAccount(null);
+            }}
             onSave={(payload) => {
-              addAccount(payload);
-              showToast(`Rekening ${payload.name} ditambahkan`);
+              if (editingAccount) {
+                updateAccount(editingAccount.id, payload);
+                showToast(`Rekening ${payload.name} diperbarui`);
+              } else {
+                addAccount(payload);
+                showToast(`Rekening ${payload.name} ditambahkan`);
+              }
             }}
           />
 
@@ -287,10 +445,50 @@ export default function App() {
 
           <AddGoalModal
             open={addGoalOpen}
-            onClose={() => setAddGoalOpen(false)}
+            editingGoal={editingGoal}
+            netSavings={getNetSavings(vault.accounts)}
+            totalAllocated={getTotalGoalAllocated(vault.goals)}
+            onClose={() => {
+              setAddGoalOpen(false);
+              setEditingGoal(null);
+            }}
             onSave={(payload) => {
-              addGoal(payload);
-              showToast(`Goal "${payload.title}" ditambahkan`);
+              if (editingGoal) {
+                updateGoal(editingGoal.id, payload);
+                showToast(`Goal "${payload.title}" diperbarui`);
+              } else {
+                addGoal(payload);
+                showToast(`Goal "${payload.title}" ditambahkan`);
+              }
+            }}
+          />
+
+          <ConfirmDeleteModal
+            open={Boolean(confirmDelete)}
+            title={
+              confirmDelete?.kind === 'goal'
+                ? 'Hapus Goal Tabungan?'
+                : confirmDelete?.account.category === 'DEBT'
+                  ? 'Hapus Kewajiban Utang?'
+                  : 'Hapus Rekening?'
+            }
+            message={
+              confirmDelete?.kind === 'goal'
+                ? `Hapus Goal ${confirmDelete.goal.title}? Catatan transaksi di riwayat tetap aman.`
+                : confirmDelete?.kind === 'account'
+                  ? `Hapus ${confirmDelete.account.name}? Data rekening dan riwayat mutasi terkait akan dihapus dari daftar aktif.`
+                  : ''
+            }
+            onCancel={() => setConfirmDelete(null)}
+            onConfirm={() => {
+              if (!confirmDelete) return;
+              if (confirmDelete.kind === 'goal') {
+                deleteGoal(confirmDelete.goal.id);
+                showToast(`Goal "${confirmDelete.goal.title}" dihapus`);
+              } else {
+                deleteAccount(confirmDelete.account.id);
+                showToast(`Rekening ${confirmDelete.account.name} dihapus`);
+              }
             }}
           />
         </div>
