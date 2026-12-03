@@ -1,0 +1,425 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home — TabungKu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="82d327e497ee573c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B6C6A9',
+        'on-primary': '#132219',
+        'primary-dark': '#9BA896',
+        'secondary': '#1F3528',
+        'on-secondary': '#F4F6F0',
+        'surface': '#132219',
+        'surface-pine': '#0D1812',
+        'surface-card': '#1B2E23',
+        'on-surface': '#F4F6F0',
+        'on-surface-muted': '#B2C0AC',
+        'outline': '#344A3D',
+        'outline-subtle': '#26392E',
+        'amber': '#D99B52',
+        'on-amber': '#132219',
+        'amber-surface': '#2D2518',
+        'coral': '#E88A73',
+        'on-coral': '#132219',
+        'coral-surface': '#2E1E1A',
+        'deep-emerald': '#132219',
+        'dark-pine': '#0D1812',
+        'soft-sage': '#B6C6A9',
+        'off-white-cream': '#F4F6F0',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tactile-press': '120ms',
+        'spring-progress': '650ms',
+        'sheet-enter': '320ms',
+        'tab-enter': '240ms',
+      },
+      transitionDelay: {
+        'tactile-press': '0ms',
+        'spring-progress': '80ms',
+        'sheet-enter': '0ms',
+        'tab-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tactile-press': 'ease-out',
+        'spring-progress': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'sheet-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'tab-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .botanical-bg { background: radial-gradient(circle at 15% 10%, #1D3527 0%, #132219 50%, #0D1812 100%); }
+    .glass-card { background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(182, 198, 169, 0.22); }
+    .glass-amber { background: rgba(217, 155, 82, 0.14); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(217, 155, 82, 0.38); }
+    .glass-input { background: rgba(255, 255, 255, 0.06) !important; border: 1px solid rgba(182, 198, 169, 0.22) !important; }
+    @keyframes tabEnter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes cardCascade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-tab-enter { animation: tabEnter 240ms cubic-bezier(0.2, 0, 0, 1) both; }
+    .progress-spring { transition: width 650ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .balance-blur { filter: blur(6px); user-select: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="botanical-bg text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen max-w-[430px] mx-auto relative overflow-x-hidden pb-28">
+
+    <!-- Ambient Botanical Leaf Silhouette -->
+    <svg class="pointer-events-none absolute -top-8 -right-12 w-56 h-56 text-primary opacity-10" viewBox="0 0 200 200" fill="currentColor" aria-hidden="true">
+      <path d="M160 20C110 20 65 55 45 105C35 130 35 160 40 180C60 185 90 185 115 175C165 155 190 100 180 40C177 25 170 20 160 20Z"></path>
+    </svg>
+
+    <main class="relative z-10 px-page-margin pt-gutter-xl flex flex-col gap-gutter-lg animate-tab-enter">
+      <!-- Top Header -->
+      <header class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-title-md font-bold">R</div>
+          <div>
+            <p class="text-body-sm text-on-surface-muted">Selamat malam,</p>
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Halo, Rahma</h1>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-xs relative">
+          <button id="month-selector-btn" type="button" class="inline-flex items-center gap-1 px-gutter-md py-gutter-sm rounded-full glass-card text-on-surface text-body-sm active:scale-95">
+            <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">calendar_month</span>
+            <span id="month-selector-label">Des 2026</span>
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">expand_more</span>
+          </button>
+          <button id="btn-lock-app" type="button" aria-label="Kunci aplikasi" class="w-9 h-9 rounded-full glass-card flex items-center justify-center text-on-surface-muted hover:text-primary active:scale-95">
+            <span class="material-symbols-outlined text-title-md">lock</span>
+          </button>
+          <div id="month-dropdown" class="hidden absolute right-0 top-11 w-40 rounded-lg glass-card shadow-xl py-gutter-xs z-30">
+            <button type="button" data-month="Des 2026" class="month-opt w-full text-left px-gutter-md py-gutter-sm text-body-sm text-on-surface hover:bg-secondary font-semibold">Des 2026</button>
+            <button type="button" data-month="Nov 2026" class="month-opt w-full text-left px-gutter-md py-gutter-sm text-body-sm text-on-surface hover:bg-secondary">Nov 2026</button>
+            <button type="button" data-month="All-Time" class="month-opt w-full text-left px-gutter-md py-gutter-sm text-body-sm text-on-surface hover:bg-secondary">All-Time</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Hero Total Savings Glass Card -->
+      <article class="glass-card rounded-2xl p-gutter-xl flex flex-col gap-gutter-md shadow-xl">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="text-body-sm text-on-surface-muted">Total Tabungan Bersih</span>
+          <button id="toggle-visibility-btn" type="button" aria-label="Sembunyikan atau tampilkan saldo" class="inline-flex items-center justify-center w-8 h-8 rounded-full glass-input text-primary active:scale-95">
+            <span id="visibility-icon" class="material-symbols-outlined text-title-md">visibility</span>
+          </button>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <p id="hero-balance" data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-on-surface tabular-nums transition-all duration-200">Rp 14.850.000</p>
+          <div class="flex items-center justify-between gap-gutter-sm flex-wrap">
+            <span class="inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-secondary text-primary text-body-sm font-semibold tabular-nums">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">trending_up</span>
+              <span id="hero-growth-text">+Rp 1.450.000 bulan ini</span>
+            </span>
+            <span class="text-label-sm text-on-surface-muted">Di luar kewajiban utang</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Pending Amount Reminder Banner -->
+      <button id="pending-banner" type="button" class="w-full text-left glass-amber rounded-xl p-gutter-md flex items-center justify-between gap-gutter-sm transition-transform duration-tactile-press active:scale-95">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="w-9 h-9 rounded-full bg-amber text-on-amber flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md">hourglass_top</span>
+          </div>
+          <div class="min-w-0">
+            <p id="pending-banner-title" class="text-body-sm font-semibold text-amber truncate">1 Catatan Nabung Belum Diisi Nominalnya</p>
+            <p id="pending-banner-sub" class="text-body-sm text-on-surface-muted truncate">Nabung ke SeaBank • 2 Des — Lupa jumlah</p>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-amber text-title-md shrink-0">arrow_forward</span>
+      </button>
+
+      <!-- Quick Action Pill Row -->
+      <div class="grid grid-cols-2 gap-gutter-md">
+        <button id="btn-catat-nabung" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-md rounded-full bg-primary text-on-primary text-label-lg font-semibold active:scale-95">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+          <span>Catat Transaksi</span>
+        </button>
+        <button id="btn-add-account" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-md rounded-full glass-card text-on-surface text-label-lg font-semibold active:scale-95">
+          <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">account_balance_wallet</span>
+          <span>+ Rekening</span>
+        </button>
+      </div>
+
+      <!-- Horizontal Scrollable Dynamic Accounts Section -->
+      <section aria-label="Rekening dan Kewajiban" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="text-title-md text-on-surface">Rekening &amp; Kewajiban</h2>
+          <span id="accounts-count" class="text-body-sm text-on-surface-muted">4 akun aktif</span>
+        </div>
+        <div id="accounts-scroll" class="flex items-stretch gap-gutter-md overflow-x-auto no-scrollbar pb-1"></div>
+      </section>
+
+      <!-- Active Goal Mini Glass Card -->
+      <section aria-label="Target Prioritas" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="text-title-md text-on-surface">Target Prioritas</h2>
+          <span class="text-body-sm text-primary font-semibold">Mingguan • Rp 150rb/mg</span>
+        </div>
+        <article class="glass-card rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div>
+              <h3 class="text-title-md text-on-surface">Dana Darurat 2027</h3>
+              <p id="home-goal-amounts" class="text-body-sm text-on-surface-muted tabular-nums">Rp 14.850.000 / Rp 20.000.000</p>
+            </div>
+            <span id="home-goal-pct" class="px-gutter-md py-gutter-xs rounded-full bg-secondary text-primary text-label-lg font-bold tabular-nums">74%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-secondary overflow-hidden">
+            <div id="home-goal-bar" class="progress-spring h-full rounded-full bg-primary" style="width: 74%;"></div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- 4-Tab Floating Glass Bottom Nav -->
+    <nav aria-label="Navigasi Utama" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[358px] z-40 rounded-full glass-card shadow-2xl px-gutter-sm py-1.5 flex items-center justify-between">
+      <button type="button" class="flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-full text-primary font-semibold"><span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">home</span><span class="text-label-sm">Home</span></button>
+      <button type="button" class="flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-full text-on-surface-muted"><span class="material-symbols-outlined text-title-lg">calendar_month</span><span class="text-label-sm">Kalender</span></button>
+      <button type="button" id="nav-quick-add" aria-label="Catat transaksi baru" class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg active:scale-95"><span class="material-symbols-outlined text-headline-md">add</span></button>
+      <button type="button" class="flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-full text-on-surface-muted"><span class="material-symbols-outlined text-title-lg">flag</span><span class="text-label-sm">Goals</span></button>
+      <button type="button" aria-label="Rekap &amp; Riwayat" class="flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-full text-on-surface-muted"><span class="material-symbols-outlined text-title-lg">receipt_long</span><span class="text-label-sm">Rekap</span></button>
+    </nav>
+
+    <!-- Quick Transaction Sheet -->
+    <div id="tx-sheet-backdrop" class="hidden fixed inset-0 z-50 bg-dark-pine/70 backdrop-blur-sm flex items-end justify-center">
+      <div id="tx-sheet" class="w-full max-w-[430px] rounded-t-2xl glass-card p-gutter-xl flex flex-col gap-gutter-md translate-y-full transition-transform duration-sheet-enter ease-sheet-enter">
+        <div class="flex items-center justify-between"><h2 class="font-headline text-headline-md text-on-surface">Catat Transaksi</h2><button id="close-tx-sheet" type="button" class="w-8 h-8 rounded-full glass-input flex items-center justify-center"><span class="material-symbols-outlined text-title-md">close</span></button></div>
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-full glass-input">
+          <button type="button" data-tx-type="setor" class="tx-type-btn py-1.5 rounded-full bg-primary text-on-primary text-body-sm font-semibold">Setor (+)</button>
+          <button type="button" data-tx-type="tarik" class="tx-type-btn py-1.5 rounded-full text-on-surface-muted text-body-sm font-semibold">Tarik (-)</button>
+          <button type="button" data-tx-type="btn" class="tx-type-btn py-1.5 rounded-full text-on-surface-muted text-body-sm font-semibold">Bayar Utang</button>
+        </div>
+        <div id="tx-acc-chips" class="flex flex-wrap gap-gutter-sm"></div>
+        <label class="flex items-center justify-between gap-gutter-sm rounded-xl glass-amber px-gutter-md py-gutter-sm cursor-pointer">
+          <span class="text-body-sm text-amber font-medium">Ingat nabung, tapi lupa jumlahnya? (Isi nanti)</span>
+          <input id="tx-pending-toggle" type="checkbox" class="rounded border-amber bg-transparent text-amber focus:ring-0">
+        </label>
+        <div id="tx-amount-wrap" class="flex flex-col gap-gutter-xs">
+          <input id="tx-amount-input" type="number" value="500000" class="w-full rounded-md glass-input px-gutter-md py-2 text-title-lg text-on-surface tabular-nums">
+          <div class="flex items-center gap-gutter-sm flex-wrap mt-1">
+            <button type="button" data-preset="50000" class="preset-chip px-gutter-md py-1 rounded-full glass-input text-body-sm font-semibold text-primary">+50rb</button>
+            <button type="button" data-preset="100000" class="preset-chip px-gutter-md py-1 rounded-full glass-input text-body-sm font-semibold text-primary">+100rb</button>
+            <button type="button" data-preset="500000" class="preset-chip px-gutter-md py-1 rounded-full glass-input text-body-sm font-semibold text-primary">+500rb</button>
+            <button type="button" data-preset="1000000" class="preset-chip px-gutter-md py-1 rounded-full glass-input text-body-sm font-semibold text-primary">+1jt</button>
+          </div>
+        </div>
+        <input id="tx-note-input" type="text" placeholder="Catatan singkat (mis. Nabung gajian)" class="w-full rounded-md glass-input px-gutter-md py-2 text-body-md text-on-surface">
+        <button id="btn-submit-tx" type="button" class="w-full py-3 rounded-full bg-primary text-on-primary text-label-lg font-semibold">Simpan Catatan</button>
+      </div>
+    </div>
+
+    <!-- Add Account Sheet -->
+    <div id="acc-sheet-backdrop" class="hidden fixed inset-0 z-50 bg-dark-pine/70 backdrop-blur-sm flex items-end justify-center">
+      <div class="w-full max-w-[430px] rounded-t-2xl glass-card p-gutter-xl flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between"><h2 class="font-headline text-headline-md text-on-surface">+ Tambah Rekening</h2><button id="close-acc-sheet" type="button" class="w-8 h-8 rounded-full glass-input flex items-center justify-center"><span class="material-symbols-outlined text-title-md">close</span></button></div>
+        <input id="new-acc-name" type="text" placeholder="Nama Bank / E-Wallet (mis. Bank Jago)" class="w-full rounded-md glass-input px-gutter-md py-2 text-body-md text-on-surface">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-full glass-input">
+          <button type="button" data-acc-cat="savings" class="acc-cat-btn py-1.5 rounded-full bg-primary text-on-primary text-body-sm font-semibold">Tabungan</button>
+          <button type="button" data-acc-cat="debt" class="acc-cat-btn py-1.5 rounded-full text-on-surface-muted text-body-sm font-semibold">Bayar Utang</button>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <input id="new-acc-bal" type="number" value="1500000" placeholder="Saldo Awal" class="w-full rounded-md glass-input px-gutter-md py-2 text-body-md text-on-surface tabular-nums">
+          <input id="new-acc-due" type="text" placeholder="Tgl Tempo (opsional)" class="w-full rounded-md glass-input px-gutter-md py-2 text-body-md text-on-surface">
+        </div>
+        <button id="btn-save-account" type="button" class="w-full py-3 rounded-full bg-primary text-on-primary text-label-lg font-semibold">Tambah Rekening</button>
+      </div>
+    </div>
+
+    <!-- Fill Pending Modal -->
+    <div id="pending-modal-backdrop" class="hidden fixed inset-0 z-50 bg-dark-pine/70 backdrop-blur-sm flex items-center justify-center p-gutter-lg">
+      <div class="w-full max-w-sm rounded-2xl glass-card p-gutter-xl flex flex-col gap-gutter-md shadow-2xl">
+        <div class="flex items-center justify-between"><h2 class="font-headline text-headline-md text-on-surface">Lengkapi Nominal</h2><button id="close-pending-modal" type="button" class="w-8 h-8 rounded-full glass-input flex items-center justify-center"><span class="material-symbols-outlined text-title-md">close</span></button></div>
+        <p class="text-body-sm text-amber">Nabung ke SeaBank • 02 Des 2026</p>
+        <input id="pending-amount-input" type="number" value="500000" class="w-full rounded-md glass-input px-gutter-md py-2 text-title-lg text-on-surface tabular-nums">
+        <button id="btn-save-pending" type="button" class="w-full py-3 rounded-full bg-primary text-on-primary text-label-lg font-semibold">Simpan Nominal</button>
+      </div>
+    </div>
+
+    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 max-w-[340px] w-max px-gutter-lg py-gutter-sm rounded-full glass-card text-on-surface text-body-sm font-medium shadow-2xl flex items-center gap-gutter-sm">
+      <span class="material-symbols-outlined text-primary text-title-md">check_circle</span>
+      <span id="toast-msg">Berhasil disimpan</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let state = {
+        month: 'Des 2026', hiddenBalance: false, hasPending: true,
+        accounts: [
+          { id: 'a1', name: 'SeaBank', category: 'savings', balance: 6500000, deltaDes: 600000 },
+          { id: 'a2', name: 'GoPay', category: 'savings', balance: 2350000, deltaDes: 250000 },
+          { id: 'a3', name: 'blu BCA', category: 'savings', balance: 6000000, deltaDes: 600000 },
+          { id: 'a4', name: 'BTN', category: 'debt', balance: 850000, paidDes: false }
+        ]
+      };
+      let txType = 'setor', txAcc = 'SeaBank', accCat = 'savings';
+      const formatRp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+      function showToast(msg) { const t = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg; t.classList.remove('hidden'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add('hidden'), 2500); }
+
+      function render() {
+        const net = state.accounts.filter(a => a.category === 'savings').reduce((s, a) => s + a.balance, 0);
+        const hero = document.getElementById('hero-balance');
+        if (state.hiddenBalance) { hero.textContent = 'Rp •••••••'; hero.classList.add('balance-blur'); }
+        else { hero.classList.remove('balance-blur'); hero.textContent = formatRp(net); }
+
+        document.getElementById('pending-banner').classList.toggle('hidden', !state.hasPending);
+        document.getElementById('accounts-count').textContent = state.accounts.length + ' akun aktif';
+
+        document.getElementById('accounts-scroll').innerHTML = state.accounts.map((acc, idx) => {
+          const isDebt = acc.category === 'debt';
+          const badge = isDebt ? `<span class="px-2 py-0.5 rounded-full bg-coral-surface text-coral text-label-sm">Utang</span>` : `<span class="px-2 py-0.5 rounded-full bg-secondary text-primary text-label-sm">Tabungan</span>`;
+          const sub = isDebt
+            ? `<button type="button" data-toggle-debt="${acc.id}" class="debt-toggle px-2 py-0.5 rounded-full text-label-sm font-semibold ${acc.paidDes ? 'bg-secondary text-primary' : 'bg-coral-surface text-coral'}">${acc.paidDes ? 'Cicilan Des: Lunas ✓' : 'Belum Lunas • Rp 850rb'}</button>`
+            : `<p class="text-body-sm text-primary tabular-nums">+${formatRp(acc.deltaDes || 0)} bln ini</p>`;
+          return `
+            <div class="shrink-0 w-48 glass-card rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-sm" style="animation: cardCascade 280ms cubic-bezier(0.2,0,0,1) ${idx*50}ms both;">
+              <div class="flex items-center justify-between gap-1"><span class="text-title-md text-on-surface truncate">${acc.name}</span>${badge}</div>
+              <div class="flex flex-col gap-1"><p class="text-title-lg text-on-surface tabular-nums">${formatRp(acc.balance)}</p>${sub}</div>
+            </div>
+          `;
+        }).join('') + `
+          <button id="card-add-account" type="button" class="shrink-0 w-40 rounded-xl border border-dashed border-primary/40 bg-white/5 p-gutter-md flex flex-col items-center justify-center gap-gutter-xs text-primary active:scale-95">
+            <span class="material-symbols-outlined text-headline-md">add_circle</span>
+            <span class="text-body-sm font-semibold">+ Tambah Rekening</span>
+          </button>
+        `;
+
+        document.querySelectorAll('.debt-toggle').forEach(b => b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const a = state.accounts.find(x => x.id === b.dataset.toggleDebt);
+          if (a) { a.paidDes = !a.paidDes; render(); showToast(a.paidDes ? 'Cicilan BTN ditandai Lunas ✓' : 'Status diubah ke Belum Lunas'); }
+        }));
+        document.getElementById('card-add-account').addEventListener('click', () => document.getElementById('acc-sheet-backdrop').classList.remove('hidden'));
+      }
+
+      document.getElementById('toggle-visibility-btn').addEventListener('click', () => { state.hiddenBalance = !state.hiddenBalance; render(); });
+      document.getElementById('month-selector-btn').addEventListener('click', () => document.getElementById('month-dropdown').classList.toggle('hidden'));
+      document.querySelectorAll('.month-opt').forEach(o => o.addEventListener('click', () => {
+        state.month = o.dataset.month;
+        document.getElementById('month-selector-label').textContent = state.month;
+        document.getElementById('month-dropdown').classList.add('hidden');
+        document.getElementById('hero-growth-text').textContent = state.month === 'Nov 2026' ? '+Rp 1.300.000 bulan Nov' : (state.month === 'All-Time' ? '+Rp 14.850.000 total' : '+Rp 1.450.000 bulan ini');
+        render();
+      }));
+      document.getElementById('btn-lock-app').addEventListener('click', () => showToast('Aplikasi dikunci — Masukkan PIN untuk membuka'));
+
+      document.getElementById('pending-banner').addEventListener('click', () => document.getElementById('pending-modal-backdrop').classList.remove('hidden'));
+      document.getElementById('close-pending-modal').addEventListener('click', () => document.getElementById('pending-modal-backdrop').classList.add('hidden'));
+      document.getElementById('btn-save-pending').addEventListener('click', () => {
+        const amt = parseInt(document.getElementById('pending-amount-input').value || '0', 10);
+        if (amt > 0) { state.accounts[0].balance += amt; state.accounts[0].deltaDes += amt; state.hasPending = false; document.getElementById('pending-modal-backdrop').classList.add('hidden'); render(); showToast('Nominal ' + formatRp(amt) + ' dilengkapi!'); }
+      });
+
+      function renderTxChips() {
+        document.getElementById('tx-acc-chips').innerHTML = state.accounts.map(a => `<button type="button" data-tx-acc="${a.name}" class="tx-acc-chip px-gutter-md py-1.5 rounded-full text-body-sm ${txAcc === a.name ? 'bg-primary text-on-primary font-semibold' : 'glass-input text-on-surface'}">${a.name}</button>`).join('');
+        document.querySelectorAll('.tx-acc-chip').forEach(c => c.addEventListener('click', () => { txAcc = c.dataset.txAcc; renderTxChips(); }));
+      }
+      const openTx = () => {
+        renderTxChips();
+        document.getElementById('tx-sheet-backdrop').classList.remove('hidden');
+        requestAnimationFrame(() => document.getElementById('tx-sheet').classList.remove('translate-y-full'));
+      };
+      document.querySelectorAll('.tx-type-btn').forEach(b => b.addEventListener('click', () => {
+        txType = b.dataset.txType;
+        document.querySelectorAll('.tx-type-btn').forEach(x => {
+          const on = x.dataset.txType === txType;
+          x.className = on ? 'tx-type-btn py-1.5 rounded-full bg-primary text-on-primary text-body-sm font-semibold' : 'tx-type-btn py-1.5 rounded-full text-on-surface-muted text-body-sm font-semibold';
+        });
+      }));
+      document.querySelectorAll('.preset-chip').forEach(c => c.addEventListener('click', () => {
+        const inp = document.getElementById('tx-amount-input');
+        inp.value = parseInt(inp.value || '0', 10) + parseInt(c.dataset.preset, 10);
+      }));
+      document.getElementById('tx-pending-toggle').addEventListener('change', (e) => {
+        document.getElementById('tx-amount-input').disabled = e.target.checked;
+        document.getElementById('tx-amount-wrap').classList.toggle('opacity-40', e.target.checked);
+      });
+
+      document.getElementById('btn-catat-nabung').addEventListener('click', openTx);
+      document.getElementById('nav-quick-add').addEventListener('click', openTx);
+      document.getElementById('close-tx-sheet').addEventListener('click', () => { document.getElementById('tx-sheet').classList.add('translate-y-full'); setTimeout(() => document.getElementById('tx-sheet-backdrop').classList.add('hidden'), 280); });
+      document.getElementById('btn-submit-tx').addEventListener('click', () => {
+        const isPending = document.getElementById('tx-pending-toggle').checked;
+        const amt = parseInt(document.getElementById('tx-amount-input').value || '0', 10);
+        const targetAcc = state.accounts.find(a => a.name === txAcc) || state.accounts[0];
+        if (isPending) state.hasPending = true;
+        else if (amt > 0 && targetAcc) {
+          if (txType === 'btn' || targetAcc.category === 'debt') targetAcc.paidDes = true;
+          else if (txType === 'setor') { targetAcc.balance += amt; targetAcc.deltaDes = (targetAcc.deltaDes || 0) + amt; }
+          else targetAcc.balance = Math.max(0, targetAcc.balance - amt);
+        }
+        document.getElementById('close-tx-sheet').click(); render(); showToast(isPending ? 'Disimpan sebagai Pending Nominal' : 'Transaksi tersimpan');
+      });
+
+      document.getElementById('btn-add-account').addEventListener('click', () => document.getElementById('acc-sheet-backdrop').classList.remove('hidden'));
+      document.getElementById('close-acc-sheet').addEventListener('click', () => document.getElementById('acc-sheet-backdrop').classList.add('hidden'));
+      document.querySelectorAll('.acc-cat-btn').forEach(b => b.addEventListener('click', () => {
+        accCat = b.dataset.accCat;
+        document.querySelectorAll('.acc-cat-btn').forEach(x => {
+          const on = x.dataset.accCat === accCat;
+          x.className = on ? 'acc-cat-btn py-1.5 rounded-full bg-primary text-on-primary text-body-sm font-semibold' : 'acc-cat-btn py-1.5 rounded-full text-on-surface-muted text-body-sm font-semibold';
+        });
+      }));
+      document.getElementById('btn-save-account').addEventListener('click', () => {
+        const name = document.getElementById('new-acc-name').value.trim(), bal = parseInt(document.getElementById('new-acc-bal').value || '0', 10);
+        if (!name) return;
+        state.accounts.push({ id: 'a' + Date.now(), name, category: accCat, balance: bal, deltaDes: bal, paidDes: false });
+        document.getElementById('acc-sheet-backdrop').classList.add('hidden'); render(); showToast('Rekening ' + name + ' ditambahkan');
+      });
+
+      render();
+    })();
+  </script>
+
+
+</body></html>

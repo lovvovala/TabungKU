@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Splash — TabungKu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="82d327e497ee573c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B6C6A9',
+        'on-primary': '#132219',
+        'primary-dark': '#9BA896',
+        'secondary': '#1F3528',
+        'on-secondary': '#F4F6F0',
+        'surface': '#132219',
+        'surface-pine': '#0D1812',
+        'surface-card': '#1B2E23',
+        'on-surface': '#F4F6F0',
+        'on-surface-muted': '#B2C0AC',
+        'outline': '#344A3D',
+        'outline-subtle': '#26392E',
+        'amber': '#D99B52',
+        'on-amber': '#132219',
+        'amber-surface': '#2D2518',
+        'coral': '#E88A73',
+        'on-coral': '#132219',
+        'coral-surface': '#2E1E1A',
+        'deep-emerald': '#132219',
+        'dark-pine': '#0D1812',
+        'soft-sage': '#B6C6A9',
+        'off-white-cream': '#F4F6F0',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tactile-press': '120ms',
+        'spring-progress': '650ms',
+        'sheet-enter': '320ms',
+        'tab-enter': '240ms',
+      },
+      transitionDelay: {
+        'tactile-press': '0ms',
+        'spring-progress': '80ms',
+        'sheet-enter': '0ms',
+        'tab-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tactile-press': 'ease-out',
+        'spring-progress': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'sheet-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'tab-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    .botanical-bg { background: radial-gradient(circle at 50% 42%, #1E3829 0%, #132219 52%, #0D1812 100%); }
+    @keyframes leafDraw {
+      from { stroke-dashoffset: 320; opacity: 0.2; transform: scale(0.92); }
+      to { stroke-dashoffset: 0; opacity: 1; transform: scale(1); }
+    }
+    @keyframes wordBloom {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spinPulse {
+      0% { transform: rotate(0deg); opacity: 0.65; }
+      50% { opacity: 1; }
+      100% { transform: rotate(360deg); opacity: 0.65; }
+    }
+    .leaf-stroke {
+      stroke-dasharray: 320;
+      stroke-dashoffset: 320;
+      animation: leafDraw 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform-origin: center;
+    }
+    .word-bloom { animation: wordBloom 700ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both; }
+    .ring-pulse { animation: spinPulse 1.4s linear infinite; }
+  </style>
+</head>
+<body class="botanical-bg text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <main class="min-h-screen max-w-[430px] mx-auto relative overflow-hidden flex flex-col items-center justify-center px-page-margin">
+
+    <!-- Soft Radial Sage Glow -->
+    <div class="pointer-events-none absolute w-64 h-64 rounded-full bg-primary/15 blur-3xl"></div>
+
+    <!-- Centered Minimalist Botanical Leaf Emblem & Wordmark -->
+    <div class="relative z-10 flex flex-col items-center gap-gutter-md text-center">
+      <div class="w-24 h-24 rounded-full bg-white/5 border border-primary/25 flex items-center justify-center shadow-2xl">
+        <svg class="w-12 h-12 text-primary" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path class="leaf-stroke" d="M50 12C30 12 16 26 14 48C36 46 50 32 50 12Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path class="leaf-stroke" d="M14 48C24 38 35 27 46 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          <path class="leaf-stroke" d="M27 35C27 29 29 24 33 21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+        </svg>
+      </div>
+
+      <div class="word-bloom flex flex-col items-center gap-1">
+        <h1 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-on-surface tracking-tight">TabungKu</h1>
+        <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-muted">Tenang menabung, rapi terencana</p>
+      </div>
+
+      <!-- Subtle Pulsing Loading Ring -->
+      <div class="mt-gutter-lg flex flex-col items-center gap-gutter-sm">
+        <div class="w-7 h-7 rounded-full border-2 border-primary/25 border-t-primary ring-pulse" role="status" aria-label="Memuat sesi"></div>
+        <span id="splash-status" class="text-label-sm text-on-surface-muted">Membuka brankas Rahma...</span>
+      </div>
+    </div>
+
+  </main>
+  <script>
+    (function () {
+      setTimeout(() => {
+        const el = document.getElementById('splash-status');
+        if (el) el.textContent = 'Sesi aktif — Siap masukkan PIN';
+      }, 1200);
+    })();
+  </script>
+
+
+</body></html>

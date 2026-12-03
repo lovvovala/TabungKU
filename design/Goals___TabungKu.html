@@ -1,0 +1,201 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goals — TabungKu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="82d327e497ee573c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B6C6A9',
+        'on-primary': '#132219',
+        'primary-dark': '#9BA896',
+        'secondary': '#1F3528',
+        'on-secondary': '#F4F6F0',
+        'surface': '#132219',
+        'surface-pine': '#0D1812',
+        'surface-card': '#1B2E23',
+        'on-surface': '#F4F6F0',
+        'on-surface-muted': '#B2C0AC',
+        'outline': '#344A3D',
+        'outline-subtle': '#26392E',
+        'amber': '#D99B52',
+        'on-amber': '#132219',
+        'amber-surface': '#2D2518',
+        'coral': '#E88A73',
+        'on-coral': '#132219',
+        'coral-surface': '#2E1E1A',
+        'deep-emerald': '#132219',
+        'dark-pine': '#0D1812',
+        'soft-sage': '#B6C6A9',
+        'off-white-cream': '#F4F6F0',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tactile-press': '120ms',
+        'spring-progress': '650ms',
+        'sheet-enter': '320ms',
+        'tab-enter': '240ms',
+      },
+      transitionDelay: {
+        'tactile-press': '0ms',
+        'spring-progress': '80ms',
+        'sheet-enter': '0ms',
+        'tab-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tactile-press': 'ease-out',
+        'spring-progress': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'sheet-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'tab-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .botanical-bg { background: radial-gradient(circle at 15% 10%, #1D3527 0%, #132219 50%, #0D1812 100%); }
+    .glass-card { background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(182, 198, 169, 0.22); }
+    .glass-input { background: rgba(255, 255, 255, 0.06) !important; border: 1px solid rgba(182, 198, 169, 0.22) !important; }
+    .progress-spring { transition: width 650ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes tabEnter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-tab-enter { animation: tabEnter 240ms cubic-bezier(0.2, 0, 0, 1) both; }
+  </style>
+</head>
+<body class="botanical-bg text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen max-w-[430px] mx-auto relative overflow-x-hidden pb-28">
+    <main class="relative z-10 px-page-margin pt-gutter-xl flex flex-col gap-gutter-lg animate-tab-enter">
+      <header class="flex items-center justify-between gap-gutter-sm">
+        <div>
+          <p class="text-body-sm text-on-surface-muted">Ritme &amp; Target Menabung</p>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Target Tabungan</h1>
+        </div>
+        <button id="btn-open-goal-modal" type="button" class="inline-flex items-center gap-1 px-gutter-md py-gutter-sm rounded-full bg-primary text-on-primary text-body-sm font-semibold active:scale-95">
+          <span class="material-symbols-outlined text-body-md">add</span>
+          <span>Goal Baru</span>
+        </button>
+      </header>
+
+      <article class="glass-card rounded-2xl p-gutter-xl flex flex-col gap-gutter-sm shadow-xl">
+        <span class="text-body-sm text-on-surface-muted">Total Dana Dialokasikan</span>
+        <p id="goals-total-allocated" data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-on-surface tabular-nums">Rp 22.550.000</p>
+        <p id="goals-count-label" class="text-body-sm text-primary">3 target aktif dengan ritme terpantau</p>
+      </article>
+
+      <section id="goals-list" class="flex flex-col gap-gutter-md"></section>
+    </main>
+
+    <!-- 4-Tab Floating Glass Bottom Nav -->
+    <nav aria-label="Navigasi Utama" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[358px] z-40 rounded-full glass-card shadow-2xl px-gutter-sm py-1.5 flex items-center justify-between">
+      <button type="button" class="flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-full text-on-surface-muted"><span class="material-symbols-outlined text-title-lg">home</span><span class="text-label-sm">Home</span></button>
+      <button type="button" class="flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-full text-on-surface-muted"><span class="material-symbols-outlined text-title-lg">calendar_month</span><span class="text-label-sm">Kalender</span></button>
+      <button type="button" aria-label="Catat transaksi baru" class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-headline-md">add</span></button>
+      <button type="button" class="flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-full text-primary font-semibold"><span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">flag</span><span class="text-label-sm">Goals</span></button>
+      <button type="button" aria-label="Rekap &amp; Riwayat" class="flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-full text-on-surface-muted"><span class="material-symbols-outlined text-title-lg">receipt_long</span><span class="text-label-sm">Rekap</span></button>
+    </nav>
+
+    <!-- Add Goal Modal -->
+    <div id="goal-modal-backdrop" class="hidden fixed inset-0 z-50 bg-dark-pine/70 backdrop-blur-sm flex items-center justify-center p-gutter-lg">
+      <div class="w-full max-w-sm rounded-2xl glass-card p-gutter-xl flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between"><h2 class="font-headline text-headline-md text-on-surface">+ Goal Baru</h2><button id="close-goal-modal" type="button" class="w-8 h-8 rounded-full glass-input flex items-center justify-center"><span class="material-symbols-outlined text-title-md">close</span></button></div>
+        <input id="new-goal-title" type="text" placeholder="Nama Target (mis. Dana Umrah)" class="w-full rounded-md glass-input px-gutter-md py-2 text-body-md text-on-surface">
+        <input id="new-goal-target" type="number" value="10000000" class="w-full rounded-md glass-input px-gutter-md py-2 text-body-md text-on-surface tabular-nums">
+        <select id="new-goal-freq" class="w-full rounded-md glass-input px-gutter-md py-2 text-body-md text-on-surface bg-surface-card">
+          <option value="Mingguan">Mingguan</option>
+          <option value="Bulanan">Bulanan</option>
+          <option value="Harian">Harian</option>
+          <option value="Fleksibel">Fleksibel</option>
+        </select>
+        <button id="btn-save-goal" type="button" class="w-full py-3 rounded-full bg-primary text-on-primary text-label-lg font-semibold">Simpan Goal</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      let goals = [
+        { id: 'g1', title: 'Dana Darurat 2027', freq: 'Mingguan', pacing: 'Target: Rp 150.000 / minggu', current: 14850000, target: 20000000 },
+        { id: 'g2', title: 'Liburan & Healing', freq: 'Bulanan', pacing: 'Target: Rp 600.000 / bulan', current: 3200000, target: 8000000 },
+        { id: 'g3', title: 'Upgrade Setup', freq: 'Fleksibel', pacing: 'Target: Rp 25.000 / hari', current: 4500000, target: 6000000 }
+      ];
+      const formatRp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+      function renderGoals() {
+        const total = goals.reduce((s, g) => s + g.current, 0);
+        document.getElementById('goals-total-allocated').textContent = formatRp(total);
+        document.getElementById('goals-list').innerHTML = goals.map(g => {
+          const pct = Math.min(100, Math.round((g.current / g.target) * 100));
+          return `
+            <article class="glass-card rounded-xl p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <h3 class="text-title-md text-on-surface">${g.title}</h3>
+                  <div class="flex items-center gap-gutter-xs mt-1 flex-wrap">
+                    <span class="px-gutter-sm py-0.5 rounded-full bg-secondary text-primary text-label-sm font-semibold">${g.freq}</span>
+                    <span class="text-label-sm text-on-surface-muted">${g.pacing}</span>
+                  </div>
+                </div>
+                <span class="px-gutter-md py-gutter-xs rounded-full bg-secondary text-primary text-label-lg font-bold tabular-nums">${pct}%</span>
+              </div>
+              <p class="text-body-md text-on-surface tabular-nums font-semibold mt-1">${formatRp(g.current)} <span class="text-on-surface-muted font-normal">/ ${formatRp(g.target)}</span></p>
+              <div class="w-full h-2.5 rounded-full bg-secondary overflow-hidden"><div class="progress-spring h-full rounded-full bg-primary" style="width: ${pct}%;"></div></div>
+            </article>
+          `;
+        }).join('');
+      }
+      document.getElementById('btn-open-goal-modal').addEventListener('click', () => document.getElementById('goal-modal-backdrop').classList.remove('hidden'));
+      document.getElementById('close-goal-modal').addEventListener('click', () => document.getElementById('goal-modal-backdrop').classList.add('hidden'));
+      document.getElementById('btn-save-goal').addEventListener('click', () => {
+        const title = document.getElementById('new-goal-title').value.trim(), target = parseInt(document.getElementById('new-goal-target').value || '0', 10), freq = document.getElementById('new-goal-freq').value;
+        if (!title || target <= 0) return;
+        goals.push({ id: 'g' + Date.now(), title, freq, pacing: 'Ritme ' + freq, current: 0, target });
+        document.getElementById('goal-modal-backdrop').classList.add('hidden');
+        renderGoals();
+      });
+      renderGoals();
+    })();
+  </script>
+
+
+</body></html>

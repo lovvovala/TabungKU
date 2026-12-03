@@ -1,0 +1,6 @@
+{
+  "name": "TabungKu",
+  "description": "Tenang menabung, rapi terencana — Aplikasi catatan tabungan, target finansial, kalender ritme, dan rekap mutasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

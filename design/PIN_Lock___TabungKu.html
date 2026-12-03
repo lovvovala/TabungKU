@@ -1,0 +1,210 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PIN Lock — TabungKu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="82d327e497ee573c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B6C6A9',
+        'on-primary': '#132219',
+        'primary-dark': '#9BA896',
+        'secondary': '#1F3528',
+        'on-secondary': '#F4F6F0',
+        'surface': '#132219',
+        'surface-pine': '#0D1812',
+        'surface-card': '#1B2E23',
+        'on-surface': '#F4F6F0',
+        'on-surface-muted': '#B2C0AC',
+        'outline': '#344A3D',
+        'outline-subtle': '#26392E',
+        'amber': '#D99B52',
+        'on-amber': '#132219',
+        'amber-surface': '#2D2518',
+        'coral': '#E88A73',
+        'on-coral': '#132219',
+        'coral-surface': '#2E1E1A',
+        'deep-emerald': '#132219',
+        'dark-pine': '#0D1812',
+        'soft-sage': '#B6C6A9',
+        'off-white-cream': '#F4F6F0',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tactile-press': '120ms',
+        'spring-progress': '650ms',
+        'sheet-enter': '320ms',
+        'tab-enter': '240ms',
+      },
+      transitionDelay: {
+        'tactile-press': '0ms',
+        'spring-progress': '80ms',
+        'sheet-enter': '0ms',
+        'tab-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tactile-press': 'ease-out',
+        'spring-progress': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'sheet-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'tab-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .botanical-bg { background: radial-gradient(circle at 80% 15%, #1D3527 0%, #132219 50%, #0D1812 100%); }
+    .glass-card { background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(182, 198, 169, 0.22); }
+    .glass-key { background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(182, 198, 169, 0.22); transition: transform 120ms ease-out, background-color 120ms ease-out; }
+    .glass-key:active { transform: scale(0.94); background: rgba(182, 198, 169, 0.28); }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+    .animate-shake { animation: shake 340ms ease-in-out; }
+  </style>
+</head>
+<body class="botanical-bg text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen max-w-[430px] mx-auto relative overflow-hidden flex flex-col justify-between px-page-margin py-gutter-xl">
+
+    <!-- Top-Right Switch Account Pill -->
+    <header class="relative z-10 flex items-center justify-end">
+      <button id="btn-switch-account" type="button" class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full glass-card text-body-sm text-primary font-semibold active:scale-95">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">switch_account</span>
+        <span>Ganti Akun / Login</span>
+      </button>
+    </header>
+
+    <!-- Centered Frosted Glass Security Card -->
+    <section class="relative z-10 glass-card rounded-2xl p-gutter-xl flex flex-col items-center text-center gap-gutter-sm shadow-xl">
+      <div class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-title-lg font-bold">R</div>
+      <h1 id="pin-greeting" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Selamat datang kembali, Rahma</h1>
+      <p id="pin-subtitle" data-design-text-token="body-md" class="text-body-md text-on-surface-muted">Masukkan 6-Digit PIN</p>
+
+      <!-- 6 PIN Dots -->
+      <div id="pin-dots" class="flex items-center justify-center gap-gutter-md mt-gutter-sm">
+        <span class="pin-dot w-3.5 h-3.5 rounded-full glass-card transition-all duration-150"></span>
+        <span class="pin-dot w-3.5 h-3.5 rounded-full glass-card transition-all duration-150"></span>
+        <span class="pin-dot w-3.5 h-3.5 rounded-full glass-card transition-all duration-150"></span>
+        <span class="pin-dot w-3.5 h-3.5 rounded-full glass-card transition-all duration-150"></span>
+        <span class="pin-dot w-3.5 h-3.5 rounded-full glass-card transition-all duration-150"></span>
+        <span class="pin-dot w-3.5 h-3.5 rounded-full glass-card transition-all duration-150"></span>
+      </div>
+    </section>
+
+    <!-- Custom Frosted-Glass Numeric Keypad -->
+    <main class="relative z-10 grid grid-cols-3 gap-gutter-md max-w-[276px] mx-auto w-full pb-gutter-sm">
+      <button type="button" data-key="1" class="pin-key glass-key w-16 h-16 mx-auto rounded-full font-headline text-headline-md text-on-surface flex items-center justify-center">1</button>
+      <button type="button" data-key="2" class="pin-key glass-key w-16 h-16 mx-auto rounded-full font-headline text-headline-md text-on-surface flex items-center justify-center">2</button>
+      <button type="button" data-key="3" class="pin-key glass-key w-16 h-16 mx-auto rounded-full font-headline text-headline-md text-on-surface flex items-center justify-center">3</button>
+      <button type="button" data-key="4" class="pin-key glass-key w-16 h-16 mx-auto rounded-full font-headline text-headline-md text-on-surface flex items-center justify-center">4</button>
+      <button type="button" data-key="5" class="pin-key glass-key w-16 h-16 mx-auto rounded-full font-headline text-headline-md text-on-surface flex items-center justify-center">5</button>
+      <button type="button" data-key="6" class="pin-key glass-key w-16 h-16 mx-auto rounded-full font-headline text-headline-md text-on-surface flex items-center justify-center">6</button>
+      <button type="button" data-key="7" class="pin-key glass-key w-16 h-16 mx-auto rounded-full font-headline text-headline-md text-on-surface flex items-center justify-center">7</button>
+      <button type="button" data-key="8" class="pin-key glass-key w-16 h-16 mx-auto rounded-full font-headline text-headline-md text-on-surface flex items-center justify-center">8</button>
+      <button type="button" data-key="9" class="pin-key glass-key w-16 h-16 mx-auto rounded-full font-headline text-headline-md text-on-surface flex items-center justify-center">9</button>
+
+      <button id="btn-biometric" type="button" aria-label="Buka dengan sidik jari" class="glass-key w-16 h-16 mx-auto rounded-full text-primary flex items-center justify-center">
+        <span class="material-symbols-outlined text-headline-lg">fingerprint</span>
+      </button>
+      <button type="button" data-key="0" class="pin-key glass-key w-16 h-16 mx-auto rounded-full font-headline text-headline-md text-on-surface flex items-center justify-center">0</button>
+      <button id="btn-backspace" type="button" aria-label="Hapus digit" class="glass-key w-16 h-16 mx-auto rounded-full text-on-surface-muted flex items-center justify-center">
+        <span class="material-symbols-outlined text-headline-md">backspace</span>
+      </button>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 px-gutter-lg py-gutter-sm rounded-full glass-card text-on-surface text-body-sm font-medium shadow-xl flex items-center gap-gutter-sm">
+      <span class="material-symbols-outlined text-primary text-title-md">lock_open</span>
+      <span id="toast-msg">PIN Terverifikasi</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let pin = '';
+      const dots = document.querySelectorAll('.pin-dot');
+      const dotsWrap = document.getElementById('pin-dots');
+
+      function updateDots() {
+        dots.forEach((d, idx) => {
+          d.classList.toggle('bg-primary', idx < pin.length);
+          d.classList.toggle('border-primary', idx < pin.length);
+          d.classList.toggle('scale-110', idx < pin.length);
+        });
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        t.classList.remove('hidden');
+        setTimeout(() => { t.classList.add('hidden'); pin = ''; updateDots(); }, 1800);
+      }
+
+      document.querySelectorAll('.pin-key').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (pin.length >= 6) return;
+          pin += btn.dataset.key;
+          updateDots();
+          if (pin.length === 6) {
+            if (pin === '000000') {
+              dotsWrap.classList.add('animate-shake');
+              document.getElementById('pin-subtitle').textContent = 'PIN salah, coba lagi';
+              document.getElementById('pin-subtitle').classList.add('text-coral');
+              setTimeout(() => { dotsWrap.classList.remove('animate-shake'); pin = ''; updateDots(); }, 420);
+            } else {
+              setTimeout(() => showToast('Akses dibuka — Menuju Beranda TabungKu'), 180);
+            }
+          }
+        });
+      });
+
+      document.getElementById('btn-backspace').addEventListener('click', () => { pin = pin.slice(0, -1); updateDots(); });
+      document.getElementById('btn-biometric').addEventListener('click', () => { pin = '123456'; updateDots(); setTimeout(() => showToast('Sidik jari terverifikasi — Menuju Beranda'), 180); });
+      document.getElementById('btn-switch-account').addEventListener('click', () => showToast('Membuka layar Login / Daftar Akun'));
+    })();
+  </script>
+
+
+</body></html>

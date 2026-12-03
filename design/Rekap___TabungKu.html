@@ -1,0 +1,226 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rekap &amp; Riwayat — TabungKu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="82d327e497ee573c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B6C6A9',
+        'on-primary': '#132219',
+        'primary-dark': '#9BA896',
+        'secondary': '#1F3528',
+        'on-secondary': '#F4F6F0',
+        'surface': '#132219',
+        'surface-pine': '#0D1812',
+        'surface-card': '#1B2E23',
+        'on-surface': '#F4F6F0',
+        'on-surface-muted': '#B2C0AC',
+        'outline': '#344A3D',
+        'outline-subtle': '#26392E',
+        'amber': '#D99B52',
+        'on-amber': '#132219',
+        'amber-surface': '#2D2518',
+        'coral': '#E88A73',
+        'on-coral': '#132219',
+        'coral-surface': '#2E1E1A',
+        'deep-emerald': '#132219',
+        'dark-pine': '#0D1812',
+        'soft-sage': '#B6C6A9',
+        'off-white-cream': '#F4F6F0',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tactile-press': '120ms',
+        'spring-progress': '650ms',
+        'sheet-enter': '320ms',
+        'tab-enter': '240ms',
+      },
+      transitionDelay: {
+        'tactile-press': '0ms',
+        'spring-progress': '80ms',
+        'sheet-enter': '0ms',
+        'tab-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tactile-press': 'ease-out',
+        'spring-progress': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'sheet-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'tab-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .botanical-bg { background: radial-gradient(circle at 15% 10%, #1D3527 0%, #132219 50%, #0D1812 100%); }
+    .glass-card { background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(182, 198, 169, 0.22); }
+    .glass-amber { background: rgba(217, 155, 82, 0.14); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(217, 155, 82, 0.38); }
+    .glass-input { background: rgba(255, 255, 255, 0.06) !important; border: 1px solid rgba(182, 198, 169, 0.22) !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes tabEnter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-tab-enter { animation: tabEnter 240ms cubic-bezier(0.2, 0, 0, 1) both; }
+  </style>
+</head>
+<body class="botanical-bg text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen max-w-[430px] mx-auto relative overflow-x-hidden pb-28">
+    <main class="relative z-10 px-page-margin pt-gutter-xl flex flex-col gap-gutter-lg animate-tab-enter">
+      <header class="flex items-center justify-between gap-gutter-sm">
+        <div>
+          <p class="text-body-sm text-on-surface-muted">Laporan &amp; Mutasi 2026</p>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Rekap &amp; Riwayat</h1>
+        </div>
+        <button id="btn-export-xlsx" type="button" class="inline-flex items-center gap-1 px-gutter-md py-gutter-sm rounded-full glass-card text-primary text-body-sm font-semibold active:scale-95">
+          <span class="material-symbols-outlined text-body-md">download</span>
+          <span>Ekspor .XLSX</span>
+        </button>
+      </header>
+
+      <!-- 3-Way Segmented Toggle -->
+      <div class="relative grid grid-cols-3 p-1 rounded-full glass-input">
+        <div id="rekap-toggle-pill" class="absolute top-1 bottom-1 left-1 w-[calc(33.333%-3px)] rounded-full bg-primary transition-transform duration-tab-enter ease-tab-enter"></div>
+        <button id="tab-sheet" type="button" class="relative z-10 py-2 text-label-sm font-semibold text-on-primary transition-colors">Spreadsheet</button>
+        <button id="tab-chart" type="button" class="relative z-10 py-2 text-label-sm font-semibold text-on-surface-muted transition-colors">Grafik Visual</button>
+        <button id="tab-history" type="button" class="relative z-10 py-2 text-label-sm font-semibold text-on-surface-muted transition-colors">Riwayat Mutasi</button>
+      </div>
+
+      <!-- Panel A: Spreadsheet -->
+      <section id="panel-sheet" class="flex flex-col gap-gutter-sm">
+        <div class="w-full overflow-x-auto rounded-xl glass-card">
+          <table id="rekap-spreadsheet-table" class="w-full text-left border-collapse text-body-sm"></table>
+        </div>
+        <p class="text-body-sm text-on-surface-muted">Geser tabel ke kanan untuk melihat Januari–Desember &amp; Total.</p>
+      </section>
+
+      <!-- Panel B: Charts -->
+      <section id="panel-chart" class="hidden flex-col gap-gutter-md">
+        <article class="glass-card rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between"><h2 class="text-title-md text-on-surface">Tren Nabung Bulanan</h2><span class="text-body-sm text-primary font-semibold">2026</span></div>
+          <div id="rekap-bar-chart" class="w-full h-44 flex items-end justify-between gap-1.5 pt-4"></div>
+        </article>
+      </section>
+
+      <!-- Panel C: Riwayat Mutasi -->
+      <section id="panel-history" class="hidden flex-col gap-gutter-md">
+        <div class="relative">
+          <span class="material-symbols-outlined text-on-surface-muted text-title-md absolute left-3.5 top-1/2 -translate-y-1/2">search</span>
+          <input id="riwayat-search" type="text" placeholder="Cari catatan transaksi..." class="w-full pl-10 pr-4 py-2.5 rounded-full glass-input text-body-md text-on-surface placeholder:text-on-surface-muted">
+        </div>
+        <div id="riwayat-list" class="flex flex-col gap-gutter-sm"></div>
+      </section>
+    </main>
+
+    <!-- 4-Tab Floating Glass Bottom Nav -->
+    <nav aria-label="Navigasi Utama" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[358px] z-40 rounded-full glass-card shadow-2xl px-gutter-sm py-1.5 flex items-center justify-between">
+      <button type="button" class="flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-full text-on-surface-muted"><span class="material-symbols-outlined text-title-lg">home</span><span class="text-label-sm">Home</span></button>
+      <button type="button" class="flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-full text-on-surface-muted"><span class="material-symbols-outlined text-title-lg">calendar_month</span><span class="text-label-sm">Kalender</span></button>
+      <button type="button" aria-label="Catat transaksi baru" class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-headline-md">add</span></button>
+      <button type="button" class="flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-full text-on-surface-muted"><span class="material-symbols-outlined text-title-lg">flag</span><span class="text-label-sm">Goals</span></button>
+      <button type="button" aria-label="Rekap &amp; Riwayat" class="flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-full text-primary font-semibold"><span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">receipt_long</span><span class="text-label-sm">Rekap</span></button>
+    </nav>
+
+    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 px-gutter-lg py-gutter-sm rounded-full glass-card text-on-surface text-body-sm font-medium shadow-2xl flex items-center gap-gutter-sm">
+      <span class="material-symbols-outlined text-primary text-title-md">check_circle</span>
+      <span id="toast-msg">File Rekap_TabungKu_2026.xlsx berhasil disimpan</span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const rows = { SeaBank: [450, 500, 450, 550, 500, 600, 500, 550, 500, 600, 550, 600], GoPay: [150, 180, 150, 200, 180, 200, 220, 200, 190, 230, 200, 250], 'blu BCA': [450, 450, 500, 500, 500, 550, 500, 550, 500, 550, 550, 600], BTN: [850, 850, 850, 850, 850, 850, 850, 850, 850, 850, 850, 0] };
+      const totalRow = months.map((_, i) => rows.SeaBank[i] + rows.GoPay[i] + rows['blu BCA'][i]);
+      const sum = a => a.reduce((x, y) => x + y, 0), fmtK = v => v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + 'jt' : v + 'rb';
+
+      let html = `<thead><tr class="border-b border-outline bg-surface-pine/60"><th class="sticky left-0 z-10 bg-surface-card px-gutter-md py-gutter-sm text-label-sm text-on-surface-muted border-r border-outline">Rekening</th>${months.map(m => `<th class="px-3 py-gutter-sm text-right text-label-sm text-on-surface-muted">${m}</th>`).join('')}<th class="px-gutter-md py-gutter-sm text-right text-label-sm text-primary font-bold">Total</th></tr></thead><tbody class="divide-y divide-outline-subtle">`;
+      ['SeaBank', 'GoPay', 'blu BCA'].forEach(k => {
+        html += `<tr><td class="sticky left-0 z-10 bg-surface-card px-gutter-md py-gutter-sm font-semibold text-on-surface border-r border-outline">${k}</td>${rows[k].map(v => `<td class="px-3 py-gutter-sm text-right tabular-nums">${fmtK(v)}</td>`).join('')}<td class="px-gutter-md py-gutter-sm text-right tabular-nums font-bold text-primary">${fmtK(sum(rows[k]))}</td></tr>`;
+      });
+      html += `<tr class="bg-secondary/80 font-bold"><td class="sticky left-0 z-10 bg-secondary px-gutter-md py-gutter-sm text-primary border-r border-outline">Total Nabung</td>${totalRow.map(v => `<td class="px-3 py-gutter-sm text-right tabular-nums text-primary">${fmtK(v)}</td>`).join('')}<td class="px-gutter-md py-gutter-sm text-right tabular-nums text-primary">${fmtK(sum(totalRow))}</td></tr>`;
+      html += `<tr><td class="sticky left-0 z-10 bg-surface-card px-gutter-md py-gutter-sm font-semibold text-coral border-r border-outline">Bayar Utang BTN</td>${rows.BTN.map(v => `<td class="px-3 py-gutter-sm text-right tabular-nums text-coral">${v === 0 ? 'Belum' : fmtK(v)}</td>`).join('')}<td class="px-gutter-md py-gutter-sm text-right tabular-nums font-bold text-coral">${fmtK(sum(rows.BTN))}</td></tr></tbody>`;
+      document.getElementById('rekap-spreadsheet-table').innerHTML = html;
+
+      const maxT = Math.max(...totalRow);
+      document.getElementById('rekap-bar-chart').innerHTML = totalRow.map((v, i) => `<div class="flex-1 flex flex-col items-center gap-1 h-full justify-end"><div class="w-full rounded-t-sm ${i === 11 ? 'bg-primary' : 'bg-secondary'}" style="height: ${Math.max(12, Math.round((v / maxT) * 100))}%;"></div><span class="text-label-sm text-on-surface-muted">${months[i].slice(0, 1)}</span></div>`).join('');
+
+      const txs = [
+        { pending: true, note: 'Nabung ke SeaBank (Lupa jumlah)', account: 'SeaBank', date: '02 Des 2026' },
+        { pending: false, type: 'setor', note: 'Setoran gajian Des', account: 'SeaBank', date: '02 Des 2026', amount: 600000 },
+        { pending: false, type: 'setor', note: 'Autodebet tabungan', account: 'blu BCA', date: '01 Des 2026', amount: 600000 },
+        { pending: false, type: 'btn', note: 'Cicilan KPR November', account: 'BTN', date: '25 Nov 2026', amount: 850000 }
+      ];
+      document.getElementById('riwayat-list').innerHTML = txs.map(t => t.pending
+        ? `<div class="glass-amber rounded-xl p-gutter-md flex items-center justify-between gap-gutter-sm"><div><p class="text-body-md font-semibold text-on-surface">${t.note}</p><p class="text-label-sm text-on-surface-muted">${t.account} • ${t.date}</p></div><span class="px-gutter-md py-1 rounded-full bg-amber text-on-amber text-body-sm font-semibold">Isi Nominal &rarr;</span></div>`
+        : `<div class="glass-card rounded-xl p-gutter-md flex items-center justify-between gap-gutter-sm"><div><p class="text-body-md font-semibold text-on-surface">${t.note}</p><p class="text-label-sm text-on-surface-muted">${t.account} • ${t.date}</p></div><span class="text-body-md font-bold tabular-nums ${t.type === 'setor' ? 'text-primary' : 'text-coral'}">${t.type === 'setor' ? '+' : '-'}Rp ${t.amount.toLocaleString('id-ID')}</span></div>`
+      ).join('');
+
+      const pill = document.getElementById('rekap-toggle-pill');
+      const tabs = [
+        { btn: 'tab-sheet', panel: 'panel-sheet', x: '0%' },
+        { btn: 'tab-chart', panel: 'panel-chart', x: '100%' },
+        { btn: 'tab-history', panel: 'panel-history', x: '200%' }
+      ];
+      tabs.forEach(t => document.getElementById(t.btn).addEventListener('click', () => {
+        pill.style.transform = `translateX(${t.x})`;
+        tabs.forEach(x => {
+          const isCur = x.btn === t.btn;
+          document.getElementById(x.btn).classList.toggle('text-on-primary', isCur);
+          document.getElementById(x.btn).classList.toggle('text-on-surface-muted', !isCur);
+          const p = document.getElementById(x.panel);
+          p.classList.toggle('hidden', !isCur);
+          if (isCur && x.panel !== 'panel-sheet') p.classList.add('flex');
+        });
+      }));
+
+      document.getElementById('btn-export-xlsx').addEventListener('click', () => {
+        const t = document.getElementById('toast'); t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2400);
+      });
+    })();
+  </script>
+
+
+</body></html>

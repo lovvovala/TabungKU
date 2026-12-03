@@ -1,0 +1,256 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #B6C6A9;
+  --color-on-primary: #132219;
+  --color-primary-dark: #9BA896;
+  --color-secondary: #1F3528;
+  --color-on-secondary: #F4F6F0;
+  --color-surface: #132219;
+  --color-surface-pine: #0D1812;
+  --color-surface-card: #1B2E23;
+  --color-on-surface: #F4F6F0;
+  --color-on-surface-muted: #9BA896;
+  --color-outline: #344A3D;
+  --color-outline-subtle: #26392E;
+  --color-amber: #D99B52;
+  --color-on-amber: #132219;
+  --color-amber-surface: #2D2518;
+  --color-coral: #D96B52;
+  --color-on-coral: #132219;
+  --color-coral-surface: #2E1E1A;
+  --color-deep-emerald: #132219;
+  --color-dark-pine: #0D1812;
+  --color-soft-sage: #B6C6A9;
+  --color-off-white-cream: #F4F6F0;
+
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-headline: "Playfair Display", Georgia, serif;
+  --font-title: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-label: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    min-height: 100%;
+    background-color: #0D1812;
+    color: #F4F6F0;
+  }
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.material-symbols-filled {
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.botanical-bg {
+  background: radial-gradient(circle at 15% 10%, #1D3527 0%, #132219 50%, #0D1812 100%);
+  background-attachment: fixed;
+}
+
+.botanical-bg-center {
+  background: radial-gradient(circle at 50% 42%, #1E3829 0%, #132219 52%, #0D1812 100%);
+}
+
+.botanical-bg-pin {
+  background: radial-gradient(circle at 80% 15%, #1D3527 0%, #132219 50%, #0D1812 100%);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(182, 198, 169, 0.22);
+}
+
+.glass-amber {
+  background: rgba(217, 155, 82, 0.14);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(217, 155, 82, 0.38);
+}
+
+.glass-input {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(182, 198, 169, 0.22);
+}
+
+.glass-input:focus {
+  outline: none;
+  border-color: #B6C6A9;
+}
+
+.glass-key {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(182, 198, 169, 0.22);
+  transition: transform 120ms ease-out, background-color 120ms ease-out;
+}
+
+.glass-key:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.glass-key:active {
+  transform: scale(0.94);
+  background: rgba(182, 198, 169, 0.28);
+}
+
+.progress-spring {
+  transition: width 650ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.balance-blur {
+  filter: blur(6px);
+  user-select: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes leafDraw {
+  from {
+    stroke-dashoffset: 320;
+    opacity: 0.2;
+    transform: scale(0.92);
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes wordBloom {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spinPulse {
+  0% {
+    transform: rotate(0deg);
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(360deg);
+    opacity: 0.65;
+  }
+}
+
+@keyframes tabEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardCascade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pinShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+@keyframes coinArcDraw {
+  from {
+    stroke-dashoffset: 264;
+    opacity: 0.2;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.emblem-tile {
+  background: radial-gradient(circle at 32% 24%, #1E3628 0%, #132219 56%, #0D1812 100%);
+  box-shadow: 0 20px 40px rgba(5, 12, 8, 0.65), inset 0 1px 0 rgba(244, 246, 240, 0.16);
+}
+
+.coin-arc-stroke {
+  stroke-dasharray: 224 40;
+  stroke-dashoffset: 264;
+  animation: coinArcDraw 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform-origin: center;
+}
+
+.leaf-stroke {
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  animation: leafDraw 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform-origin: center;
+}
+
+.word-bloom {
+  animation: wordBloom 700ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
+}
+
+.ring-pulse {
+  animation: spinPulse 1.4s linear infinite;
+}
+
+.animate-tab-enter {
+  animation: tabEnter 240ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.animate-shake {
+  animation: pinShake 340ms ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coin-arc-stroke,
+  .leaf-stroke,
+  .word-bloom,
+  .ring-pulse,
+  .animate-tab-enter,
+  .animate-shake,
+  .progress-spring {
+    animation: none !important;
+    transition: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}

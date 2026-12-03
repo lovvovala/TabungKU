@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <radialGradient id="tileGrad" cx="32%" cy="24%" r="75%">
+      <stop offset="0%" stop-color="#1E3628" />
+      <stop offset="56%" stop-color="#132219" />
+      <stop offset="100%" stop-color="#0D1812" />
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#tileGrad)" />
+  <rect x="1.5" y="1.5" width="117" height="117" rx="26.5" stroke="#B6C6A9" stroke-opacity="0.25" stroke-width="1.5" />
+  <circle cx="60" cy="60" r="42" stroke="#B6C6A9" stroke-width="3.8" stroke-linecap="round" stroke-dasharray="224 40" transform="rotate(-35 60 60)" />
+  <path d="M58 84V52" stroke="#F4F6F0" stroke-width="3.8" stroke-linecap="round" />
+  <path d="M58 60C58 41 72 29 88 28C88 46 76 60 58 60Z" fill="#B6C6A9" fill-opacity="0.24" stroke="#F4F6F0" stroke-width="3.4" stroke-linejoin="round" />
+  <path d="M58 67C58 53 46 44 33 44C33 57 43 67 58 67Z" fill="#B6C6A9" fill-opacity="0.16" stroke="#B6C6A9" stroke-width="3.2" stroke-linejoin="round" />
+</svg>
